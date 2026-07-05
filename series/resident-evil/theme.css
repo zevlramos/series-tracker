@@ -186,8 +186,7 @@ body {
 .bookmark-tab {
   width: 28px;
   max-width: 28px;
-  flex: 0 1 22px;
-  min-height: 14px;
+  flex: 0 0 14px;
   padding: 0;
   background: #a89570;
   border-radius: 0 4px 4px 0;
@@ -500,7 +499,7 @@ body {
   #app::before { inset: -3px; }
   #app::after { width: 10px; left: -3px; top: -3px; bottom: -3px; }
   .bookmark-bar { right: -23px; width: 24px; }
-  .bookmark-tab { width: 20px; max-width: 20px; flex-basis: 18px; }
+  .bookmark-tab { width: 20px; max-width: 20px; }
   .bookmark-toc::after { font-size: 0.4rem; }
   .entry-cover { width: 90px; }
   .entry-layout { flex-direction: column-reverse; }
