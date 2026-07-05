@@ -67,6 +67,12 @@ export async function initShell(root, seriesPath) {
 
   root.appendChild(header);
 
+  // Publish the header's rendered height so sticky chrome can stack beneath
+  // the sticky header (the base sort bar pins to it; themes can too).
+  const measureHeader = () => root.style.setProperty('--header-height', header.offsetHeight + 'px');
+  new ResizeObserver(measureHeader).observe(header);
+  measureHeader();
+
   let sortBar = null;
   if (sorts.length > 1) {
     sortBar = buildSortBar(sorts, currentSort, (mode) => {
@@ -89,6 +95,8 @@ export async function initShell(root, seriesPath) {
 
   let prevPagerState = null;
   let flipping = false;
+
+  const bookmarkBar = () => bookmarkContainer.firstElementChild;
 
   function rebuildBookmarkBar() {
     bookmarkContainer.innerHTML = '';
@@ -130,10 +138,10 @@ export async function initShell(root, seriesPath) {
       }
     } else if (pageTurn3d) {
       renderContent();
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
     } else {
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
       viewport.classList.remove('flip-ready');
       viewport.classList.add('flipping');
@@ -157,10 +165,29 @@ export async function initShell(root, seriesPath) {
     flipping = true;
     pinAndFlip(clone, rect, animName, () => {
       flipping = false;
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
     });
   }
+
+  // Themes may turn the viewport and/or the bookmark bar into their own
+  // scroll containers instead of scrolling the document. Native wheel
+  // handling only reaches the container under the pointer, so wheel events
+  // landing in dead zones (the margins around the content) are routed to the
+  // tab bar, so the strip stays reachable however long the page is; if the
+  // tabs all fit, the paper gets the scroll instead. Wheel over the content
+  // itself is never rerouted: a too-short page scrolling a sibling widget
+  // reads as broken, so it just does nothing.
+  window.addEventListener('wheel', (e) => {
+    if (e.defaultPrevented || e.ctrlKey) return;
+    const doc = document.scrollingElement;
+    if (doc && doc.scrollHeight > doc.clientHeight + 1) return;
+    const bar = bookmarkBar();
+    const over = (el) => !!el && el.contains(e.target);
+    if (over(viewport) || (over(bar) && scrollsY(bar))) return;
+    const target = [bar, viewport].find(scrollsY);
+    if (target) target.scrollTop += toPixelDelta(e, target);
+  }, { passive: true });
 
   rebuildBookmarkBar();
   pager.onChange(render);
@@ -257,19 +284,36 @@ function buildBookmarkBar(pager) {
   return nav;
 }
 
+// True when the element is an overflow scroll container with content to
+// scroll (the +1 absorbs sub-pixel layout rounding).
+const scrollsY = (el) => !!el && el.scrollHeight > el.clientHeight + 1 &&
+  /auto|scroll/.test(getComputedStyle(el).overflowY);
+
+const WHEEL_LINE_PX = 24;
+function toPixelDelta(e, target) {
+  if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) return e.deltaY * WHEEL_LINE_PX;
+  if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) return e.deltaY * target.clientHeight;
+  return e.deltaY;
+}
+
 function updateBookmarkBar(bar, pager) {
   const state = pager.state;
   for (const tab of bar.querySelectorAll('.bookmark-tab')) {
     tab.classList.remove('active');
   }
+  let activeTab = null;
   if (state.mode === 'toc') {
-    bar.querySelector('.bookmark-toc')?.classList.add('active');
+    activeTab = bar.querySelector('.bookmark-toc');
   } else {
     const entry = pager.current();
-    if (entry) {
-      const tab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
-      if (tab) tab.classList.add('active');
-    }
+    if (entry) activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
+  }
+  if (activeTab) {
+    activeTab.classList.add('active');
+    // Only when the bar is its own scroll container: keep the active tab in
+    // view. Otherwise 'nearest' would chase the tab by scrolling the document
+    // on every page flip.
+    if (scrollsY(bar)) activeTab.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -316,8 +360,8 @@ function renderPage(container, pager, seriesSlug) {
 
   page.innerHTML = `
     <div class="entry-layout">
-      <div class="entry-cover">
-        <img src="${esc(view.imageSrc)}" alt="${esc(view.title)}" class="entry-cover-img" />
+      <div class="entry-cover${view.imageSrc ? '' : ' cover-missing'}">
+        ${view.imageSrc ? `<img src="${esc(view.imageSrc)}" alt="${esc(view.title)}" class="entry-cover-img" />` : ''}
       </div>
       <div class="entry-details">
         <h2 class="entry-title">${esc(view.title)}</h2>
@@ -332,6 +376,14 @@ function renderPage(container, pager, seriesSlug) {
       </div>
     </div>
   `;
+
+  const coverImg = page.querySelector('.entry-cover-img');
+  if (coverImg) {
+    coverImg.addEventListener('error', () => {
+      coverImg.remove();
+      page.querySelector('.entry-cover').classList.add('cover-missing');
+    });
+  }
 
   const nav = document.createElement('div');
   nav.className = 'page-nav';

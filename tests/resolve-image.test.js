@@ -13,17 +13,13 @@ describe('resolveImage', () => {
     assert.equal(resolveImage(entry), 'https://example.com/re1.jpg');
   });
 
-  it('returns placeholder when both are null', () => {
+  it('returns null when both are null', () => {
     const entry = { image: null, imageUrl: null };
-    const result = resolveImage(entry);
-    assert.ok(result, 'should return a truthy placeholder');
-    assert.ok(typeof result === 'string');
+    assert.equal(resolveImage(entry), null);
   });
 
-  it('returns placeholder when both are undefined', () => {
-    const entry = {};
-    const result = resolveImage(entry);
-    assert.ok(result);
+  it('returns null when both are undefined', () => {
+    assert.equal(resolveImage({}), null);
   });
 
   it('prefers local image over imageUrl', () => {
