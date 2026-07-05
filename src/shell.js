@@ -50,10 +50,6 @@ export async function initShell(root, seriesPath) {
   }
   if (pageTurn3d) root.classList.add('page-turn-3d');
 
-  // Expose the entry count so themes can size count-dependent chrome
-  // (e.g. the RE dossier's per-entry bookmark tabs) in pure CSS.
-  root.style.setProperty('--entry-count', series.entries.length);
-
   const sorts = availableSorts(series);
   let currentSort = 'recommended';
   let orderedEntries = sortEntries(series.entries, currentSort);
@@ -70,6 +66,12 @@ export async function initShell(root, seriesPath) {
   header.appendChild(progressEl);
 
   root.appendChild(header);
+
+  // Publish the header's rendered height so themes can stack more sticky
+  // chrome (e.g. a sort bar) directly beneath a sticky header.
+  const measureHeader = () => root.style.setProperty('--header-height', header.offsetHeight + 'px');
+  new ResizeObserver(measureHeader).observe(header);
+  measureHeader();
 
   let sortBar = null;
   if (sorts.length > 1) {
@@ -266,14 +268,18 @@ function updateBookmarkBar(bar, pager) {
   for (const tab of bar.querySelectorAll('.bookmark-tab')) {
     tab.classList.remove('active');
   }
+  let activeTab = null;
   if (state.mode === 'toc') {
-    bar.querySelector('.bookmark-toc')?.classList.add('active');
+    activeTab = bar.querySelector('.bookmark-toc');
   } else {
     const entry = pager.current();
-    if (entry) {
-      const tab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
-      if (tab) tab.classList.add('active');
-    }
+    if (entry) activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
+  }
+  if (activeTab) {
+    activeTab.classList.add('active');
+    // Themes may make the bar its own scroll container; keep the active
+    // tab in view without disturbing the page scroll.
+    activeTab.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -320,8 +326,8 @@ function renderPage(container, pager, seriesSlug) {
 
   page.innerHTML = `
     <div class="entry-layout">
-      <div class="entry-cover">
-        <img src="${esc(view.imageSrc)}" alt="${esc(view.title)}" class="entry-cover-img" />
+      <div class="entry-cover${view.imageSrc ? '' : ' cover-missing'}">
+        ${view.imageSrc ? `<img src="${esc(view.imageSrc)}" alt="${esc(view.title)}" class="entry-cover-img" />` : ''}
       </div>
       <div class="entry-details">
         <h2 class="entry-title">${esc(view.title)}</h2>
@@ -336,6 +342,14 @@ function renderPage(container, pager, seriesSlug) {
       </div>
     </div>
   `;
+
+  const coverImg = page.querySelector('.entry-cover-img');
+  if (coverImg) {
+    coverImg.addEventListener('error', () => {
+      coverImg.remove();
+      page.querySelector('.entry-cover').classList.add('cover-missing');
+    });
+  }
 
   const nav = document.createElement('div');
   nav.className = 'page-nav';

@@ -36,9 +36,9 @@ describe('presentEntry', () => {
     assert.equal(view.statusLabel, 'Not played');
   });
 
-  it('uses placeholder image when entry has no image', () => {
-    const view = presentEntry({ ...entry, image: null }, COORDS, 'test');
-    assert.ok(view.imageSrc, 'should have a truthy imageSrc');
+  it('has null imageSrc when entry has no image', () => {
+    const view = presentEntry({ ...entry, image: null, imageUrl: null }, COORDS, 'test');
+    assert.equal(view.imageSrc, null);
   });
 
   it('builds edit URL from repo coords and slug', () => {

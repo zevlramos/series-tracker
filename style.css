@@ -389,6 +389,24 @@ body {
   background: #2a2a2a;
 }
 
+.entry-cover.cover-missing {
+  position: relative;
+}
+
+.entry-cover.cover-missing::before {
+  content: 'No cover art';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  aspect-ratio: 2 / 3;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  background: #2a2a2a;
+  color: #888;
+  font-size: 0.8rem;
+}
+
 .entry-details {
   flex: 1;
   min-width: 0;
