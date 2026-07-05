@@ -71,7 +71,7 @@ Rules:
 ## Verdict
 _(appended at the end of the session)_
 - Theses pitched: [key — name — dominant metaphor, one line each]
-- Chosen: [key — name] because […]  /  All refused because […]
+- Chosen: [key — name] because […; on a re-theme, how it diverges from the incumbent]  /  All refused because […]
 - Structural ideas deferred to Layout-Mode/Shell-knob follow-ups: […]
 ```
 
@@ -100,7 +100,7 @@ series/<slug>/
 Prototype `index.html`: take the generated file and add one line before `</body>`:
 
 ```html
-  <!-- PROTOTYPE — theme pitch in progress; regenerated at promote (theme-series) -->
+  <!-- PROTOTYPE — theme pitch in progress; regenerated when the winner ships (theme-series) -->
   <script type="module" src="theme-switcher.prototype.js"></script>
 ```
 
@@ -109,7 +109,7 @@ Prototype `index.html`: take the generated file and add one line before `</body>
 Throwaway, never committed. Edit `VARIANTS` to match the deck.
 
 ```js
-// PROTOTYPE — theme-series pitch switcher. Delete at promote.
+// PROTOTYPE — theme-series pitch switcher. Delete when the winner ships.
 import { themeToCssVars } from '../../src/modules/theme-mapper.js';
 
 const VARIANTS = [
@@ -211,7 +211,7 @@ Serve the repo root, then load `/series/<slug>/` **with `theme.js` temporarily r
 - [ ] No console errors from the Shell
 - [ ] Restore `theme.js`; page enhances without breaking any of the above
 
-## Promote snippet
+## Ship snippet
 
 ```bash
 cd series/<slug>
@@ -232,15 +232,5 @@ writeFileSync(`series/${slug}/index.html`,
 
 ## Domain vocabulary
 
-Use terms from `CONTEXT.md`: Series, Entry, Shell, Theme, Visual token, Layout Mode,
-`theme.css` (Experiential surface), `theme.js` (Experiential behavior). Do not use:
-Franchise (say "the Series' franchise identity" only when discussing research), Skin
-(say Experiential layer), Style.
-
-## ADR cross-references
-
-- **0001** — shared Shell; overrides are hatches, not forks
-- **0002/0003** — no build step, zero npm dependencies
-- **0006** — Layout Mode owns structure/navigation; `"paged"` only at launch
-- **0010** — two-layer theme; structure-vs-surface classification checkpoint
-- **0017** — `theme.js` third layer; progressive-enhancement contract; `shell:render`; reusable behavior is promoted to a Shell knob, never copied
+Vocabulary per `CONTEXT.md`. Do not use: Franchise (say "the Series' franchise
+identity" only when discussing research), Skin (say Experiential layer), Style.
