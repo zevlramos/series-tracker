@@ -12,7 +12,9 @@ body {
   display: flex;
   flex-direction: column;
   max-width: min(700px, 92vw);
-  min-height: min(80vh, 860px);
+  /* Every sheet of the dossier is at least tall enough for the full tab
+     column at its 14px floor (80px above + 24px below the tab run). */
+  min-height: max(min(80vh, 860px), calc(104px + (var(--entry-count, 0) + 1) * 16px));
   margin: 2rem auto;
   padding: 0;
   background: #d8ccaa;
@@ -185,7 +187,7 @@ body {
   width: 28px;
   max-width: 28px;
   flex: 0 1 22px;
-  min-height: 5px;
+  min-height: 14px;
   padding: 0;
   background: #a89570;
   border-radius: 0 4px 4px 0;
@@ -473,10 +475,6 @@ body {
   display: flex;
   flex-direction: column;
   padding-bottom: 2rem;
-}
-
-.page-nav {
-  margin-top: auto;
 }
 
 .ds-flip-overlay {

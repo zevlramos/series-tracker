@@ -50,6 +50,10 @@ export async function initShell(root, seriesPath) {
   }
   if (pageTurn3d) root.classList.add('page-turn-3d');
 
+  // Expose the entry count so themes can size count-dependent chrome
+  // (e.g. the RE dossier's per-entry bookmark tabs) in pure CSS.
+  root.style.setProperty('--entry-count', series.entries.length);
+
   const sorts = availableSorts(series);
   let currentSort = 'recommended';
   let orderedEntries = sortEntries(series.entries, currentSort);
