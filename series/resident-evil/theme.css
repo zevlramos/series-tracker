@@ -14,7 +14,7 @@ body {
   max-width: min(700px, 92vw);
   /* Every sheet of the dossier is at least tall enough for the full tab
      column at its 14px floor (80px above + 24px below the tab run). */
-  min-height: max(min(80vh, 860px), calc(104px + (var(--entry-count, 0) + 1) * 16px));
+  min-height: max(min(80vh, 860px), calc(104px + (var(--entry-count, 0) + 1) * 20px));
   margin: 2rem auto;
   padding: 0;
   background: #d8ccaa;
@@ -186,7 +186,7 @@ body {
 .bookmark-tab {
   width: 28px;
   max-width: 28px;
-  flex: 0 0 14px;
+  flex: 0 0 18px;
   padding: 0;
   background: #a89570;
   border-radius: 0 4px 4px 0;
