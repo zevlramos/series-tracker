@@ -171,8 +171,11 @@ export async function initShell(root, seriesPath) {
   // Themes may turn the viewport and/or the bookmark bar into their own
   // scroll containers instead of scrolling the document. Native wheel
   // handling only reaches the container under the pointer, so wheel events
-  // landing anywhere else are routed to the first one that can actually
-  // scroll — the page content first, then the tab bar.
+  // landing in dead zones (the margins around the content) are routed to the
+  // tab bar, so the strip stays reachable however long the page is; if the
+  // tabs all fit, the paper gets the scroll instead. Wheel over the content
+  // itself is never rerouted: a too-short page scrolling a sibling widget
+  // reads as broken, so it just does nothing.
   const scrollsY = (el) => !!el && el.scrollHeight > el.clientHeight + 1 &&
     /auto|scroll/.test(getComputedStyle(el).overflowY);
   window.addEventListener('wheel', (e) => {
@@ -181,8 +184,8 @@ export async function initShell(root, seriesPath) {
     if (doc && doc.scrollHeight > doc.clientHeight + 1) return;
     const bar = bookmarkContainer.firstElementChild;
     const over = (el) => !!el && el.contains(e.target);
-    if ((over(viewport) && scrollsY(viewport)) || (over(bar) && scrollsY(bar))) return;
-    const target = [viewport, bar].find(scrollsY);
+    if (over(viewport) || (over(bar) && scrollsY(bar))) return;
+    const target = [bar, viewport].find(scrollsY);
     if (target) target.scrollTop += e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
   }, { passive: true });
 
