@@ -117,6 +117,12 @@ export async function initShell(root, seriesPath) {
     } else {
       renderPage(viewport, pager, series.slug);
     }
+    // The only sanctioned signal for a Series' theme.js (ADR-0017); the Shell
+    // must never depend on whether anyone is listening.
+    root.dispatchEvent(new CustomEvent('shell:render', {
+      bubbles: true,
+      detail: { mode: pager.state.mode }
+    }));
   }
 
   function render() {

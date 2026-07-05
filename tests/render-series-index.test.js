@@ -29,4 +29,17 @@ describe('renderSeriesIndex', () => {
     const themeIdx = html.indexOf('href="theme.css"');
     assert.ok(themeIdx > styleIdx, 'theme.css link should appear after style.css');
   });
+
+  it('omits theme.js script by default', () => {
+    const html = renderSeriesIndex('Test Series', { hasThemeCss: true });
+    assert.ok(!html.includes('theme.js'));
+  });
+
+  it('includes theme.js module script after the shell bootstrap when hasThemeJs is true', () => {
+    const html = renderSeriesIndex('Resident Evil', { hasThemeCss: true, hasThemeJs: true });
+    assert.ok(html.includes('<script type="module" src="theme.js"></script>'));
+    const bootstrapIdx = html.indexOf('initShell');
+    const themeJsIdx = html.indexOf('src="theme.js"');
+    assert.ok(themeJsIdx > bootstrapIdx, 'theme.js should load after the shell bootstrap');
+  });
 });

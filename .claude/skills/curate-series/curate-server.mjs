@@ -11,6 +11,7 @@ import { dirname, resolve, normalize } from 'node:path';
 import { draftToSeriesData } from '../../../pipeline/draft-to-series-data.js';
 import { appendToRegistry } from '../../../pipeline/append-to-registry.js';
 import { renderSeriesIndex } from '../../../pipeline/render-series-index.js';
+import { detectThemeLayers } from '../../../pipeline/detect-theme-layers.js';
 import { parseSeries } from '../../../src/modules/parse-series.js';
 
 const slug = process.argv[2];
@@ -80,8 +81,7 @@ const server = createServer(async (req, res) => {
 
       const indexPath = resolve(SERIES_DIR, 'index.html');
       if (!existsSync(indexPath)) {
-        const hasThemeCss = existsSync(resolve(SERIES_DIR, 'theme.css'));
-        writeFileSync(indexPath, renderSeriesIndex(gate.series.name, { hasThemeCss }));
+        writeFileSync(indexPath, renderSeriesIndex(gate.series.name, detectThemeLayers(SERIES_DIR)));
       }
       return send(res, 200, JSON.stringify({ ok: true, count: gate.series.entries.length }));
     }

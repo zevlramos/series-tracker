@@ -64,6 +64,13 @@ yourself — the wizard's publish is the single fail-closed write.
 
 ### 5. Theme (derive Visual tokens)
 
+**Go-bold option:** before deriving anything, offer the alternative once:
+[theme-series](../theme-series/SKILL.md) replaces Steps 5–6 with a researched,
+multi-prototype pitch flow (facet fan-out → Vibe Brief → concept deck → N variants
+flippable in the live Shell). The single-shot derivation below stays the quick default;
+theme-series can also be run later on the published Series, so declining now closes
+nothing.
+
 After the Series renders in the Shell, derive franchise-appropriate Visual tokens.
 
 1. Web-search the franchise's visual identity — palette, fonts, key art, hero imagery.
@@ -81,7 +88,7 @@ After Visual tokens are approved, author a per-Series `theme.css` — the surfac
 
 1. Web-search the franchise's visual identity for texture, material, and decorative cues beyond palette/fonts.
 2. Write `series/<slug>/theme.css` targeting the Shell's existing DOM classes (see `style.css` and `shell.js` for class names). It loads after `style.css`, so same-specificity selectors win by cascade order — avoid `!important`. Never assume custom DOM elements or JS-injected attributes.
-3. Regenerate `series/<slug>/index.html` with `renderSeriesIndex(name, { hasThemeCss: true })` so the `<link>` is present.
+3. Regenerate `series/<slug>/index.html` with `renderSeriesIndex(name, detectThemeLayers(seriesDir))` so the `<link>` is present.
 4. Open `/series/<slug>/` in the Shell to preview.
 5. **Iterate.** Present the proposed skin and ask:
 
