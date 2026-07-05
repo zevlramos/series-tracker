@@ -88,7 +88,7 @@ After Visual tokens are approved, author a per-Series `theme.css` — the surfac
 
 1. Web-search the franchise's visual identity for texture, material, and decorative cues beyond palette/fonts.
 2. Write `series/<slug>/theme.css` targeting the Shell's existing DOM classes (see `style.css` and `shell.js` for class names). It loads after `style.css`, so same-specificity selectors win by cascade order — avoid `!important`. Never assume custom DOM elements or JS-injected attributes.
-3. Regenerate `series/<slug>/index.html` with `renderSeriesIndex(name, { hasThemeCss: true })` so the `<link>` is present.
+3. Regenerate `series/<slug>/index.html` with `renderSeriesIndex(name, detectThemeLayers(seriesDir))` so the `<link>` is present.
 4. Open `/series/<slug>/` in the Shell to preview.
 5. **Iterate.** Present the proposed skin and ask:
 

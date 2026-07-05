@@ -113,7 +113,7 @@ export async function initShell(root, seriesPath) {
     // must never depend on whether anyone is listening.
     root.dispatchEvent(new CustomEvent('shell:render', {
       bubbles: true,
-      detail: { mode: pager.state.mode, sort: currentSort }
+      detail: { mode: pager.state.mode }
     }));
   }
 

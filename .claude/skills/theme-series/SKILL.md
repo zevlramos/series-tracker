@@ -121,19 +121,14 @@ all first-class:
 
 ## Constraints
 
+The workflow above already carries its own rules (divergence, refusability, persistence,
+throwaway cleanup); these are the ones that don't follow from it:
+
 - **Theme files only** — this skill never touches `data.json`, `series.json`, or the
   publish gate. If the maintainer's feedback drifts into data ("that summary is wrong"),
   route it to update-series/curate-series.
-- **`theme.js` is contract-bound (ADR-0017)** — enhance only, deletable, contained
-  failures, CSS-first, `shell:render` is the only hook. Parity verify before it ships.
-- **Divergence is enforced at the thesis level** — distinct dominant material/metaphor
-  per thesis; N = 3 default, 5 max.
-- **Every checkpoint is refusable AND re-steerable** — a dismissal without a steer is
-  honored; a steer re-enters research, never a blind rewrite. Refuse-all is free.
-- **The brief always persists** — `series/<slug>/theme-brief.md` with sources and
-  verdict is committed even on refuse-all; research is the expensive artifact.
-- **Throwaway is never committed** — losing triples, the switcher, and the prototype
-  `index.html` die in the worktree.
+- **`theme.js` is contract-bound** — the full progressive-enhancement contract lives in
+  ADR-0017; parity verify (Step 5.3) before it ships.
 - **No new dependencies** — plain CSS/JS; web fonts via `@import url(...)` follow the
   existing `series/resident-evil/theme.css` pattern (ADR-0002/0003).
 - **Structure and navigation stay in Layout Modes (ADR-0006/0010)** — a thesis that

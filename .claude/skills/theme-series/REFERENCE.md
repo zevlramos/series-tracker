@@ -128,17 +128,19 @@ link.rel = 'stylesheet';
 link.href = `theme.${current.key}.css`;
 document.head.appendChild(link);
 
-// Token layer: re-applied on every shell:render so variant tokens beat the base
-// theme.json vars that initShell applies.
+// Token layer: initShell writes the base theme.json vars exactly once at
+// startup and never again, so variant tokens only need to win once, after them.
 const variantTheme = await fetch(`theme.${current.key}.json`)
   .then(r => (r.ok ? r.json() : null)).catch(() => null);
+const variantVars = variantTheme ? Object.entries(themeToCssVars(variantTheme)) : [];
 function applyTokens() {
-  if (!variantTheme) return;
-  for (const [prop, value] of Object.entries(themeToCssVars(variantTheme))) {
+  for (const [prop, value] of variantVars) {
     document.documentElement.style.setProperty(prop, value);
   }
 }
-document.addEventListener('shell:render', applyTokens);
+// Covers both orders: first render already happened during our fetch, or is
+// still coming (the once-listener fires after initShell's base vars land).
+document.addEventListener('shell:render', applyTokens, { once: true });
 applyTokens();
 
 // Behavior layer: the variant's theme.js, if the thesis has one.
@@ -180,9 +182,12 @@ Notes:
 ```js
 // series/<slug>/theme.js — Experiential behavior (ADR-0017).
 // Contract: enhance only. The page must work identically with this file deleted.
+// shell:render is the ONLY hook — no polling, no Shell-internal imports, no
+// navigation interception, no data reads/writes. CSS-first: if theme.css can
+// express it, it does not belong here.
 document.addEventListener('shell:render', (e) => {
   try {
-    decorate(e.detail); // { mode: 'toc' | 'page', sort: 'recommended' | … }
+    decorate(e.detail); // { mode: 'toc' | 'page' }
   } catch (err) {
     console.warn('theme.js degraded to CSS-only:', err);
   }
@@ -193,10 +198,6 @@ function decorate({ mode }) {
   // flip). Guard against double-adding; never remove or replace Shell DOM.
 }
 ```
-
-Contract reminders: no navigation interception, no data reads/writes, no polling or
-Shell-internal imports — `shell:render` is the only hook. CSS-first: if `theme.css` can
-express it, it does not belong here.
 
 ## Parity verify checklist (required when theme.js ships)
 
@@ -222,11 +223,11 @@ rm -f theme.[a-e].json theme.[a-e].css theme.[a-e].js theme-switcher.prototype.j
 
 ```js
 import { renderSeriesIndex } from '../../pipeline/render-series-index.js';
-import { writeFileSync, existsSync } from 'node:fs';
+import { detectThemeLayers } from '../../pipeline/detect-theme-layers.js';
+import { writeFileSync } from 'node:fs';
 
-const hasThemeJs = existsSync(`series/${slug}/theme.js`);
 writeFileSync(`series/${slug}/index.html`,
-  renderSeriesIndex(name, { hasThemeCss: true, hasThemeJs }));
+  renderSeriesIndex(name, detectThemeLayers(`series/${slug}`)));
 ```
 
 ## Domain vocabulary
