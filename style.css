@@ -299,11 +299,17 @@ body {
   font-weight: 600;
 }
 
-/* Sort bar */
+/* Sort bar — sticks just below the sticky header (the shell publishes
+   --header-height). No-op in themes that pin the chrome and scroll an
+   inner container instead of the document. */
 .sort-bar {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1rem;
+  position: sticky;
+  top: var(--header-height, 0px);
+  z-index: 19;
+  background: var(--background, var(--bg));
 }
 
 .sort-btn {

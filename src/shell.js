@@ -67,8 +67,8 @@ export async function initShell(root, seriesPath) {
 
   root.appendChild(header);
 
-  // Publish the header's rendered height so themes can stack more sticky
-  // chrome (e.g. a sort bar) directly beneath a sticky header.
+  // Publish the header's rendered height so sticky chrome can stack beneath
+  // the sticky header (the base sort bar pins to it; themes can too).
   const measureHeader = () => root.style.setProperty('--header-height', header.offsetHeight + 'px');
   new ResizeObserver(measureHeader).observe(header);
   measureHeader();
@@ -95,6 +95,8 @@ export async function initShell(root, seriesPath) {
 
   let prevPagerState = null;
   let flipping = false;
+
+  const bookmarkBar = () => bookmarkContainer.firstElementChild;
 
   function rebuildBookmarkBar() {
     bookmarkContainer.innerHTML = '';
@@ -136,10 +138,10 @@ export async function initShell(root, seriesPath) {
       }
     } else if (pageTurn3d) {
       renderContent();
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
     } else {
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
       viewport.classList.remove('flip-ready');
       viewport.classList.add('flipping');
@@ -163,7 +165,7 @@ export async function initShell(root, seriesPath) {
     flipping = true;
     pinAndFlip(clone, rect, animName, () => {
       flipping = false;
-      const bar = bookmarkContainer.firstElementChild;
+      const bar = bookmarkBar();
       if (bar) updateBookmarkBar(bar, pager);
     });
   }
@@ -176,17 +178,15 @@ export async function initShell(root, seriesPath) {
   // tabs all fit, the paper gets the scroll instead. Wheel over the content
   // itself is never rerouted: a too-short page scrolling a sibling widget
   // reads as broken, so it just does nothing.
-  const scrollsY = (el) => !!el && el.scrollHeight > el.clientHeight + 1 &&
-    /auto|scroll/.test(getComputedStyle(el).overflowY);
   window.addEventListener('wheel', (e) => {
     if (e.defaultPrevented || e.ctrlKey) return;
     const doc = document.scrollingElement;
     if (doc && doc.scrollHeight > doc.clientHeight + 1) return;
-    const bar = bookmarkContainer.firstElementChild;
+    const bar = bookmarkBar();
     const over = (el) => !!el && el.contains(e.target);
     if (over(viewport) || (over(bar) && scrollsY(bar))) return;
     const target = [bar, viewport].find(scrollsY);
-    if (target) target.scrollTop += e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
+    if (target) target.scrollTop += toPixelDelta(e, target);
   }, { passive: true });
 
   rebuildBookmarkBar();
@@ -284,6 +284,18 @@ function buildBookmarkBar(pager) {
   return nav;
 }
 
+// True when the element is an overflow scroll container with content to
+// scroll (the +1 absorbs sub-pixel layout rounding).
+const scrollsY = (el) => !!el && el.scrollHeight > el.clientHeight + 1 &&
+  /auto|scroll/.test(getComputedStyle(el).overflowY);
+
+const WHEEL_LINE_PX = 24;
+function toPixelDelta(e, target) {
+  if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) return e.deltaY * WHEEL_LINE_PX;
+  if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) return e.deltaY * target.clientHeight;
+  return e.deltaY;
+}
+
 function updateBookmarkBar(bar, pager) {
   const state = pager.state;
   for (const tab of bar.querySelectorAll('.bookmark-tab')) {
@@ -298,9 +310,10 @@ function updateBookmarkBar(bar, pager) {
   }
   if (activeTab) {
     activeTab.classList.add('active');
-    // Themes may make the bar its own scroll container; keep the active
-    // tab in view without disturbing the page scroll.
-    activeTab.scrollIntoView({ block: 'nearest' });
+    // Only when the bar is its own scroll container: keep the active tab in
+    // view. Otherwise 'nearest' would chase the tab by scrolling the document
+    // on every page flip.
+    if (scrollsY(bar)) activeTab.scrollIntoView({ block: 'nearest' });
   }
 }
 
