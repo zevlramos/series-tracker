@@ -168,6 +168,24 @@ export async function initShell(root, seriesPath) {
     });
   }
 
+  // Themes may turn the viewport and/or the bookmark bar into their own
+  // scroll containers instead of scrolling the document. Native wheel
+  // handling only reaches the container under the pointer, so wheel events
+  // landing anywhere else are routed to the first one that can actually
+  // scroll — the page content first, then the tab bar.
+  const scrollsY = (el) => !!el && el.scrollHeight > el.clientHeight + 1 &&
+    /auto|scroll/.test(getComputedStyle(el).overflowY);
+  window.addEventListener('wheel', (e) => {
+    if (e.defaultPrevented || e.ctrlKey) return;
+    const doc = document.scrollingElement;
+    if (doc && doc.scrollHeight > doc.clientHeight + 1) return;
+    const bar = bookmarkContainer.firstElementChild;
+    const over = (el) => !!el && el.contains(e.target);
+    if ((over(viewport) && scrollsY(viewport)) || (over(bar) && scrollsY(bar))) return;
+    const target = [viewport, bar].find(scrollsY);
+    if (target) target.scrollTop += e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
+  }, { passive: true });
+
   rebuildBookmarkBar();
   pager.onChange(render);
   render();
