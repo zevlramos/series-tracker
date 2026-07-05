@@ -64,6 +64,13 @@ yourself — the wizard's publish is the single fail-closed write.
 
 ### 5. Theme (derive Visual tokens)
 
+**Go-bold option:** before deriving anything, offer the alternative once:
+[theme-series](../theme-series/SKILL.md) replaces Steps 5–6 with a researched,
+multi-prototype pitch flow (facet fan-out → Vibe Brief → concept deck → N variants
+flippable in the live Shell). The single-shot derivation below stays the quick default;
+theme-series can also be run later on the published Series, so declining now closes
+nothing.
+
 After the Series renders in the Shell, derive franchise-appropriate Visual tokens.
 
 1. Web-search the franchise's visual identity — palette, fonts, key art, hero imagery.
