@@ -1,6 +1,13 @@
 /* Resident Evil — Dossier skin (experiential layer, ADR-0010) */
 @import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
 
+/* Never rubber-band the document — the folder is pinned and must not move.
+   Must live on html (the root), not body: overscroll-behavior does not
+   propagate from body to the viewport the way overflow does. */
+html {
+  overscroll-behavior: none;
+}
+
 body {
   background: #3a3028;
   font-family: 'Special Elite', 'Courier New', Courier, monospace;
@@ -183,6 +190,7 @@ body {
   z-index: 5;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: none;
   padding: 0;
   margin: 0;
   scrollbar-width: none;
@@ -517,6 +525,9 @@ body {
   padding-bottom: 2rem;
   overflow-y: auto;
   overflow-x: hidden;
+  /* `none` (not `contain`): contain still allows the scroller's own elastic
+     bounce on macOS; none kills both the local bounce and chaining. */
+  overscroll-behavior: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(139,119,80,0.45) transparent;
 }
