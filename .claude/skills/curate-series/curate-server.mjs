@@ -81,7 +81,8 @@ const server = createServer(async (req, res) => {
       const indexPath = resolve(SERIES_DIR, 'index.html');
       if (!existsSync(indexPath)) {
         const hasThemeCss = existsSync(resolve(SERIES_DIR, 'theme.css'));
-        writeFileSync(indexPath, renderSeriesIndex(gate.series.name, { hasThemeCss }));
+        const hasThemeJs = existsSync(resolve(SERIES_DIR, 'theme.js'));
+        writeFileSync(indexPath, renderSeriesIndex(gate.series.name, { hasThemeCss, hasThemeJs }));
       }
       return send(res, 200, JSON.stringify({ ok: true, count: gate.series.entries.length }));
     }

@@ -1,8 +1,9 @@
 import { esc } from '../src/modules/escape.js';
 
-export function renderSeriesIndex(name, { hasThemeCss = false } = {}) {
+export function renderSeriesIndex(name, { hasThemeCss = false, hasThemeJs = false } = {}) {
   const safe = esc(name);
   const themeCssLink = hasThemeCss ? '\n  <link rel="stylesheet" href="theme.css">' : '';
+  const themeJsScript = hasThemeJs ? '\n  <script type="module" src="theme.js"></script>' : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,7 @@ export function renderSeriesIndex(name, { hasThemeCss = false } = {}) {
   <script type="module">
     import { initShell } from '../../src/shell.js';
     initShell(document.getElementById('app'), '.');
-  </script>
+  </script>${themeJsScript}
 </body>
 </html>
 `;
