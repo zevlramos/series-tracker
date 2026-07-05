@@ -83,7 +83,10 @@ body {
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(139,119,80,0.25);
   margin-bottom: 0;
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #d8ccaa;
 }
 
 .series-header::after {
@@ -165,7 +168,10 @@ body {
   position: absolute;
   right: -34px;
   top: 80px;
+  bottom: 24px;
+  width: 32px;
   flex-direction: column;
+  align-items: flex-end;
   gap: 2px;
   z-index: 5;
   overflow: visible;
@@ -178,7 +184,8 @@ body {
 .bookmark-tab {
   width: 28px;
   max-width: 28px;
-  height: 22px;
+  flex: 0 1 22px;
+  min-height: 5px;
   padding: 0;
   background: #a89570;
   border-radius: 0 4px 4px 0;
@@ -222,7 +229,6 @@ body {
   width: 120px;
   max-width: 120px;
   background: #c4b088;
-  margin-right: -92px;
   opacity: 1;
   font-size: 0.45rem;
   color: #3a3028;
@@ -248,6 +254,16 @@ body {
 .bookmark-tab.active::after {
   color: #3a3028;
   font-weight: bold;
+}
+
+/* Hovered active tab expands like the others: show the title, not a blank tab */
+.bookmark-tab.active:hover {
+  width: 120px;
+  max-width: 120px;
+  color: #3a3028;
+  font-size: 0.45rem;
+  padding: 0 6px;
+  text-align: left;
 }
 
 /* TOC list */
@@ -485,8 +501,8 @@ body {
   }
   #app::before { inset: -3px; }
   #app::after { width: 10px; left: -3px; top: -3px; bottom: -3px; }
-  .bookmark-bar { right: -23px; }
-  .bookmark-tab { width: 20px; max-width: 20px; height: 18px; }
+  .bookmark-bar { right: -23px; width: 24px; }
+  .bookmark-tab { width: 20px; max-width: 20px; flex-basis: 18px; }
   .bookmark-toc::after { font-size: 0.4rem; }
   .entry-cover { width: 90px; }
   .entry-layout { flex-direction: column-reverse; }
