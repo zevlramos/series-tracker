@@ -13,6 +13,7 @@ describe('buildTheme', () => {
     const theme = buildTheme({
       layoutMode: 'paged',
       pageTurn: goldenTheme.pageTurn,
+      frame: goldenTheme.frame,
       tokens: goldenTheme.tokens
     });
     const result = validateTheme(theme);

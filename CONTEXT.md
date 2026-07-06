@@ -45,6 +45,10 @@ The optional per-Series ES module the Series' index loads after the Shell bootst
 **Layout Mode**:
 One of the Shell's curated, enumerated page structures, chosen in a Series' Theme — e.g. *Paged* (TOC landing, one Entry per page, flip navigation, bookmark-tab jump-index). The mode owns structure and navigation (including which jump-index style is used); Visual tokens skin it. Layout is a theming axis, not just colors/fonts. Launch ships the *Paged* mode only. Structure and navigation live here (shared); surface look lives in a Series' `theme.css`, and bespoke series-only behavior may live in its `theme.js` under the [[0017-per-series-theme-js-progressive-enhancement]] contract. See [[0006-layout-mode-theme-dimension]], [[0010-two-layer-theme-structure-vs-surface]].
 
+**Pinned frame**:
+An opt-in Paged option (`frame: "pinned"` in a Series' Theme) where the Series' outer frame is pinned to the viewport and content scrolls *inside* it, instead of the document scrolling. A **scroll strategy, not a Layout Mode** — Paged's structure and navigation are unchanged. The Shell owns the mechanism (the scroll-container plumbing and wheel routing); a Series opts in and supplies only its frame margin (`--frame-inset`). The look layered on top (RE's dossier folder) stays in that Series' `theme.css`. See [[0018-pinned-frame-paged-option-knob]].
+_Avoid_: Layout Mode (this changes no page structure); Pinned folder (that's RE's skin on top of the frame).
+
 **Visual token**:
 A single named styling value in a Series' Theme (`theme.json`) that the Shell maps to its rendering — the palette colors (`bg`, `surface`, `text`, `accent`), the heading/body `fonts`, the `heroImage`, and the `background`. Tokens are a **closed, enumerated vocabulary**: a Series skins its **Layout Mode** by setting tokens and only tokens; anything a token can't express must go through the `theme.css`/partials override. Covers are **not** tokens — they live per-Entry in `data.json` (`image`/`imageUrl`). See [[0006-layout-mode-theme-dimension]].
 _Avoid_: Style, CSS variable, setting.

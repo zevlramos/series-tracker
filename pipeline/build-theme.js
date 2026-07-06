@@ -1,4 +1,4 @@
-export function buildTheme({ layoutMode, pageTurn, tokens } = {}) {
+export function buildTheme({ layoutMode, pageTurn, frame, tokens } = {}) {
   const t = tokens || {};
   const theme = {
     layoutMode: layoutMode || 'paged',
@@ -10,5 +10,6 @@ export function buildTheme({ layoutMode, pageTurn, tokens } = {}) {
     }
   };
   if (pageTurn != null) theme.pageTurn = pageTurn;
+  if (frame != null) theme.frame = frame;
   return theme;
 }

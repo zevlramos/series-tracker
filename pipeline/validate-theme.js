@@ -1,5 +1,6 @@
 const VALID_LAYOUT_MODES = ['paged'];
 const VALID_PAGE_TURNS = ['3d'];
+const VALID_FRAMES = ['pinned'];
 const PALETTE_KEYS = ['bg', 'surface', 'text', 'accent'];
 const FONT_KEYS = ['heading', 'body'];
 
@@ -58,6 +59,10 @@ export function validateTheme(theme) {
 
   if ('pageTurn' in theme && theme.pageTurn !== null && !VALID_PAGE_TURNS.includes(theme.pageTurn)) {
     return { ok: false, error: `Invalid pageTurn "${theme.pageTurn}" — must be one of: ${VALID_PAGE_TURNS.join(', ')}` };
+  }
+
+  if ('frame' in theme && theme.frame !== null && !VALID_FRAMES.includes(theme.frame)) {
+    return { ok: false, error: `Invalid frame "${theme.frame}" — must be one of: ${VALID_FRAMES.join(', ')}` };
   }
 
   return { ok: true, theme };
