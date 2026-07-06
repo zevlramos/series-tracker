@@ -1,6 +1,6 @@
 ---
 name: create-series
-description: Create a new Series from a franchise name. Discovers media, researches Entries via per-medium subagents, then delegates to curate-series for the 6-phase wizard and publish, and derives the theme. Use when user wants to add a new franchise tracker (e.g. "create a Silent Hill series", "add a new series for Zelda").
+description: Create a new Series from a franchise name. Use when the user wants to add a new franchise tracker (e.g. "create a Silent Hill series", "add a series for Zelda").
 ---
 
 # create-series
@@ -26,13 +26,13 @@ Present the discovered media list to the user in one sentence and ask for confir
 
 > "I found that [Name] spans **games**, **films**, and **novels**. Anything to add or remove before I start researching?"
 
-Proceed after the user confirms. If they add a medium, include it. If they narrow the scope, respect that.
+Proceed with whatever scope the user confirms.
 
 ### 2. Research (per-medium subagent fan-out)
 
 Dispatch one `Agent` call per confirmed medium, all **in parallel**. Use `subagent_type: "general-purpose"`, named descriptively (e.g. `"research-games"`). See [REFERENCE.md](REFERENCE.md) for the subagent prompt template.
 
-Each subagent also **classifies version lineage**: when several titles it returns are alternative versions of one underlying work (an original and its remake/remaster/port — e.g. the 1996, 2002, and 2015 releases of Resident Evil 1), it tags them with a shared, content-derived `versionGroup` slug (`re1`) — the same value on every member. The slug is minted once from the base work, same philosophy as Entry ids (ADR-0009), not parsed from id prefixes; standalone works get `versionGroup: null`. This is a **flag, not a decision**: research proposes the grouping, but inclusion stays the maintainer's call — research **never** sets `excluded`. The version card decides that downstream (Step 4 → the Include phase). See [REFERENCE.md](REFERENCE.md) for how the prompt asks for this.
+Each subagent also tags **version lineage**: alternative versions of one underlying work (an original and its remakes/remasters/ports — e.g. the 1996/2002/2015 releases of Resident Evil 1) share a content-derived `versionGroup` slug (`re1`), minted once from the base work (same philosophy as Entry ids, ADR-0009); standalone works get `null`. The tag is a **flag, not a decision** — research never sets `excluded`; the Include phase's version card decides inclusion. The prompt template in [REFERENCE.md](REFERENCE.md) asks for all of this.
 
 If a subagent errors or returns unparseable results, note that medium as incomplete and tell the user at handoff — don't retry automatically.
 
@@ -42,9 +42,9 @@ Merge all subagent results into a flat Entry list (you, the orchestrator — not
 
 1. Parse each subagent's JSON (strip code fences/prose first). Failed media → note them and tell the user; don't retry automatically.
 2. Mint ids with `deriveEntryId(title)` for every Entry.
-3. Seed a provisional `recommendedOrder` from **release order** — the create baseline: sort by `releaseDate` (undated Entries last) and number 1-based. Use `computeReleaseOrder` from `src/modules/order-lens.js` so the seed matches the Order phase's release-floor lens exactly. Add a one-line `recommendedReason` per Entry. The maintainer refines both in the wizard's Order phase. The old **mainline-first seed is retired** (ADR-0013): grouping all mainline ahead of all spinoffs regardless of date is what stranded mid-timeline spinoffs (e.g. Resident Evil Outbreak after a far-later mainline Entry).
+3. Seed a provisional `recommendedOrder` from **release order** — the create baseline: sort by `releaseDate` (undated Entries last) and number 1-based, via `computeReleaseOrder` from `src/modules/order-lens.js` so the seed matches the Order phase's release-floor lens exactly. Add a one-line `recommendedReason` per Entry. The maintainer refines both in the wizard's Order phase. (The mainline-first seed is retired — ADR-0013.)
 4. Set `status: false`, `image: null`, `loreDate: null`, `chronologicalOrder: null`, and `excluded: false` on each Entry.
-5. Carry the researched `versionGroup` slug onto each Entry; standalone works (no version siblings) get `versionGroup: null`. The slug is **provisional** — research only flags the grouping; the maintainer confirms it (and decides which members to include/exclude) on the Include phase's version card. Research never sets `excluded`.
+5. Carry each Entry's researched `versionGroup` slug (or `null`) forward — still a flag, not a decision.
 
 ### 4. Delegate to curate-series (empty starting set)
 
@@ -104,26 +104,22 @@ Do not silently bake structural asks into `theme.css`. The classification must b
 
 ## Override / fail-safe (direct interaction)
 
-The wizard is the **default** control surface, but it is UI-shaped. When a maintainer ask
-can't be expressed in it — a global/relational ordering rule, a bulk edit across many
-Entries, or a constraint spanning Entries a lens can't reach — drop to the **direct-interaction
-override**: pause the wizard, edit the **Draft** directly (or dispatch a focused subagent for
-heavy deterministic work and audit its result before applying), reload `localhost:8123` to
-rejoin, and Publish through the same `parseSeries` gate. The override only ever touches the
-Draft, so it is *more* control, never *less* validation. Canonical protocol + hazards live in
+When a maintainer ask can't be expressed in the wizard — a global ordering rule, a bulk
+edit, a constraint no lens reaches — drop to the **direct-interaction override**: edit the
+Draft, reload to rejoin, publish through the same gate. Canonical protocol + hazards:
 [curate-series → Override / fail-safe](../curate-series/SKILL.md#override--fail-safe-direct-interaction)
-and [ADR-0016](../../../docs/adr/0016-direct-interaction-override-failsafe.md).
+(ADR-0016).
 
 ## Constraints
 
 - **Publish belongs to curate-series** — the wizard's fail-closed `parseSeries` write is the only path that creates `data.json`; never write it from this skill
-- **Override edits the Draft, never `data.json`** — for asks the wizard can't express, drop to the direct-interaction override (above): edit the Draft, reload to rejoin, Publish through the gate (ADR-0016)
+- **Override edits the Draft, never `data.json`** (ADR-0016)
 - **Stable ids** — `deriveEntryId`, never positional (ADR-0009)
 - **Draft is gitignored** — `.drafts/` is scratch, never committed
 - **No schema changes** — output conforms to existing `data.json` / `theme.json`
 - **Layout mode** — always `"paged"` (ADR-0006)
 - **Every Entry needs ≥1 Source URL** — the user must be able to verify claims
 - **Remakes are distinct** — each gets its own Entry, never collapsed with the original (ADR-0007)
-- **Versions are grouped, never excluded by research** — research tags the versions of one work with a shared provisional `versionGroup` slug (ADR-0014); it only **flags** the lineage. It never sets `excluded` — inclusion is the maintainer's decision on the version card
+- **Version lineage is a flag, not a decision** — shared provisional `versionGroup` slug; research never sets `excluded` (ADR-0014)
 - **Cover URLs recorded, never downloaded** — `imageUrl` only (ADR-0005)
 - **Failed media surfaced** — tell the user which media didn't research; never silently dropped
