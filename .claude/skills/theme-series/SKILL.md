@@ -130,3 +130,6 @@ all first-class:
 - **Structure and navigation stay in Layout Modes (ADR-0006/0010)** — a thesis that
   needs new page structure or navigation is a Layout-Mode conversation, surfaced
   explicitly, not smuggled into `theme.js`.
+- **Pinned frame is a knob, not a recipe (ADR-0018)** — for a "chrome pinned to the
+  viewport, content scrolls inside" design, set `frame: "pinned"` in `theme.json` and
+  `--frame-inset` in `theme.css`. Never hand-roll the scroll containers in `theme.css`.
