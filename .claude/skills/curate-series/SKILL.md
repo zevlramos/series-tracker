@@ -1,6 +1,6 @@
 ---
 name: curate-series
-description: Shared curation engine for create-series and update-series — merges a starting set with fresh research, drives the 6-phase Curation wizard, and publishes through the parseSeries gate. Use when create-series or update-series needs to run the wizard; not usually invoked directly by a user.
+description: Shared curation engine — merge a starting set with an approved diff, run the 6-phase Curation wizard, publish through the parseSeries gate. Use when create-series or update-series needs to run the wizard; rarely invoked directly.
 ---
 
 # curate-series
@@ -37,9 +37,9 @@ const merged = mergeCuration(startingEntries, approvedDiff);
 For a create the starting set is empty, so every entry falls through as new and
 `merged` is just the researched entries with `status:false` — no special-casing
 (ADR-0012). **Run merge exactly once, before the wizard. Never re-run it after** —
-it restores `status`, `recommendedOrder`, `recommendedReason`, `chronologicalOrder`
-from the existing entry (CURATION_FIELDS), which would clobber the maintainer's
-Order- and Timeline-phase edits.
+it restores every `CURATION_FIELDS` field (`status`, `recommendedOrder`,
+`recommendedReason`, `chronologicalOrder`, `excluded`, `versionGroup`) from the
+existing entry, which would clobber the maintainer's Order- and Timeline-phase edits.
 
 ### 1.5 Research the fandom-order lenses (the Order-phase suggestion)
 
@@ -131,12 +131,15 @@ node .claude/skills/curate-series/curate-server.mjs <slug>
 Tell the maintainer to open **http://localhost:8123/** (set `CURATE_PORT` if 8123 is
 busy). They drive six phases, autosaving as they go:
 
-1. **Include** — keep/drop each Entry (Tinder card: → keep, ← drop). Entries that share a `versionGroup` slug (ADR-0014) collapse into one **merged version card** with a 3-way *Original only · Both · Remake only* choice (+ ✕ exclude both); default **Both** — nothing dropped until the maintainer picks.
+1. **Include** — keep/drop each Entry (Tinder card: → keep, ← drop). Entries sharing a `versionGroup` slug (ADR-0014) fold into one **version card** with per-member show/exclude toggles — all shown by default; nothing excluded until the maintainer acts.
 2. **Branch** — mainline / spinoff.
 3. **Consumed** — set `status`.
-4. **Order** — author the **recommended** order. A lens switcher offers the researched framings (release floor + fan-consensus + alternatives) as refusable suggestions; per-entry ghost chips show where the active lens would place each Entry, with a surgical **Move to #N** accept (green where it already agrees). For a one-click baseline, a single **Preview as baseline** button reorders the list in place into the active framing — nothing is committed until the maintainer clicks **Keep this order** (or **Cancel** backs out with zero change), with an airtight one-level **Undo apply** afterward. Drag or nudge freely; **dismiss** falls back to the release floor. Nothing writes to the order until the maintainer accepts, drags, or keeps a preview. Author each one-line **reason** here too — Entries lacking one show their researched suggestion as ghost text with a per-Entry **Use this suggested reason** accept, and a maintainer-initiated bulk **Fill empty reasons** (blanks only, never clobbers an authored reason, with a one-level undo). The suggestion never auto-fills: `recommendedReason` stays empty until the maintainer acts, so the gate keeps backstopping un-reviewed Entries.
+4. **Order** — author the **recommended** order and each Entry's one-line **reason**. The researched lenses (1.5) and reason proposals (1.6) surface as refusable suggestions — per-entry ghost chips with **Move to #N**, **Preview as baseline** → **Keep this order** (one-level undo), ghost-text reasons with **Use this suggested reason**, and a blanks-only bulk **Fill empty reasons**. Nothing writes to order or reasons until the maintainer accepts, drags, or keeps a preview; **dismiss** falls back to the release floor.
 5. **Timeline** — set `loreDate` (any precision) and the **chronological rank**; drift advisories flag large gaps, dismissable.
 6. **Summaries** — edit the per-Entry summary; **Factual** restores the original research text.
+
+Full wizard mechanics — lens shaping, version-card keyboard model, drift advisories —
+live in [REFERENCE.md](REFERENCE.md).
 
 ### 4. Publish (maintainer clicks "Publish to site")
 
@@ -197,7 +200,7 @@ calling `draftToSeriesData(draft)` then `parseSeries(...)` directly and writing
 - **Merge before the wizard, never after** — re-merging reverts Order/Timeline edits.
 - **Publish is the only write** — `/stage` autosave is ungated scratch; `/publish` is the `parseSeries` gate.
 - **Fail closed** — if the gate rejects the projection, nothing is written.
-- **UI fields never reach disk** — `draftToSeriesData` projects to the 14 schema fields.
-- **New Entries need a `recommendedReason`** — the gate requires it; the Order phase is where the maintainer writes it. The research-time `_proposedReason` suggestion (1.6) assists via ghost text + "Use this" + bulk "Fill empty reasons", but the gate still requires a real `recommendedReason` — the suggestion is scratch and never counts as filled until the maintainer accepts it.
+- **UI fields never reach disk** — `draftToSeriesData` projects to the 16-field whitelist (REFERENCE.md).
+- **New Entries need a `recommendedReason`** — the gate requires it; the maintainer authors it in the Order phase. The `_proposedReason` suggestion is scratch and never counts as filled until accepted.
 - **Draft is gitignored scratch** — `.drafts/<slug>.json`, never committed.
-- **Override edits the Draft, never `data.json`** — when an ask can't be expressed in the wizard, drop to the direct-interaction override (above): edit the Draft, reload to rejoin, Publish through the gate. The override is *more* control, never *less* validation (ADR-0016).
+- **Override edits the Draft, never `data.json`** — protocol above (ADR-0016).

@@ -44,10 +44,10 @@ changed field, but `diffSeries` emits `{old, new}` with no `accepted`. The calle
 step must inject `accepted: true|false` per field before calling `mergeCuration`. For a
 create there are no changed entries, so this seam is inert.
 
-`mergeCuration(existingEntries, approvedDiff)` restores all four `CURATION_FIELDS`
-(`status`, `recommendedOrder`, `recommendedReason`, `chronologicalOrder`) from the existing
-entry after applying accepted deltas — which is exactly why it must run **before** the
-wizard edits those fields, and never again after.
+`mergeCuration(existingEntries, approvedDiff)` restores all six `CURATION_FIELDS`
+(`status`, `recommendedOrder`, `recommendedReason`, `chronologicalOrder`, `excluded`,
+`versionGroup`) from the existing entry after applying accepted deltas — which is exactly
+why it must run **before** the wizard edits those fields, and never again after.
 
 ## Published entry shape — the 16-field whitelist
 

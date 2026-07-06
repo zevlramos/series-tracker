@@ -56,7 +56,7 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
 
 | File | Content |
 |------|---------|
-| `series/<slug>/data.json` | The 13-field Entry array — must pass `parseSeries` |
+| `series/<slug>/data.json` | The 16-field Entry array (curate-series REFERENCE.md whitelist) — must pass `parseSeries` |
 | `series/<slug>/index.html` | Shell bootstrap page with correct `<title>` |
 | `series/<slug>/theme.json` | Visual tokens — assembled by `buildTheme`, validated by `validateTheme` |
 | `series/<slug>/theme.css` | Experiential surface — per-Series skin (optional, ADR-0010) |
