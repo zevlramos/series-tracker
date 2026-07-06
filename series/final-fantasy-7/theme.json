@@ -1,0 +1,18 @@
+{
+  "layoutMode": "paged",
+  "frame": "pinned",
+  "tokens": {
+    "palette": {
+      "bg": "#000008",
+      "surface": "#101b56",
+      "text": "#f2f4ff",
+      "accent": "#cfe0ff"
+    },
+    "fonts": {
+      "heading": "'Cinzel', 'Times New Roman', serif",
+      "body": "'VT323', 'Courier New', monospace"
+    },
+    "heroImage": null,
+    "background": null
+  }
+}
