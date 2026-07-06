@@ -199,6 +199,39 @@ body {
   transform: translateX(0);
 }
 
+/* Pinned frame (opt-in via theme.json frame: "pinned"): #app fills the
+   viewport and never moves; only .viewport scrolls inside it. The shell adds
+   .frame-pinned on <html> and routes stray wheel input to the inner
+   scrollers. A theme sets --frame-inset to leave a margin around the frame;
+   bookmark-bar scrollability stays a theme decision (the shell
+   feature-detects it). */
+html.frame-pinned {
+  /* Must live on the root: overscroll-behavior does not propagate up, and
+     the frame must never rubber-band with the document. */
+  overscroll-behavior: none;
+}
+
+html.frame-pinned body {
+  padding: var(--frame-inset, 0px) 0;
+}
+
+html.frame-pinned #app {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 2 * var(--frame-inset, 0px));
+  height: calc(100dvh - 2 * var(--frame-inset, 0px));
+}
+
+html.frame-pinned .viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* `none` (not `contain`): contain still allows the scroller's own elastic
+     bounce on macOS; none kills both the local bounce and chaining. */
+  overscroll-behavior: none;
+}
+
 /* 3D clone-overlay page-turn (opt-in via theme.json pageTurn: "3d") */
 .ds-flip-overlay {
   position: fixed;

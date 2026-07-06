@@ -34,6 +34,7 @@ export async function initShell(root, seriesPath) {
   series.entries = visibleEntries(series.entries);
 
   let pageTurn3d = false;
+  let framePinned = false;
   if (themeResult && themeResult.ok) {
     try {
       const theme = JSON.parse(themeResult.text);
@@ -44,11 +45,15 @@ export async function initShell(root, seriesPath) {
       }
       applyTheme(theme);
       pageTurn3d = theme.pageTurn === '3d';
+      framePinned = theme.frame === 'pinned';
     } catch (e) {
       console.warn('Invalid theme.json, using defaults:', e.message);
     }
   }
   if (pageTurn3d) root.classList.add('page-turn-3d');
+  // On <html>, not #app: the pinned frame's overscroll rule only works on the
+  // root element (overscroll-behavior does not propagate up from descendants).
+  if (framePinned) document.documentElement.classList.add('frame-pinned');
 
   const sorts = availableSorts(series);
   let currentSort = 'recommended';

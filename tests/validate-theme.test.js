@@ -112,4 +112,28 @@ describe('validateTheme', () => {
     assert.equal(result.ok, false);
     assert.match(result.error, /pageTurn/);
   });
+
+  it('accepts frame "pinned"', () => {
+    const theme = { ...goldenTheme, frame: 'pinned' };
+    const result = validateTheme(theme);
+    assert.equal(result.ok, true);
+  });
+
+  it('accepts missing frame', () => {
+    const { frame, ...noFrame } = goldenTheme;
+    const result = validateTheme(noFrame);
+    assert.equal(result.ok, true);
+  });
+
+  it('accepts null frame', () => {
+    const theme = { ...goldenTheme, frame: null };
+    const result = validateTheme(theme);
+    assert.equal(result.ok, true);
+  });
+
+  it('rejects unsupported frame', () => {
+    const result = validateTheme({ ...goldenTheme, frame: 'sticky' });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /frame/);
+  });
 });
