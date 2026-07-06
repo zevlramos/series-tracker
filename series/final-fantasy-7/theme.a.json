@@ -1,0 +1,18 @@
+{
+  "layoutMode": "paged",
+  "frame": "pinned",
+  "tokens": {
+    "palette": {
+      "bg": "#0a0d10",
+      "surface": "#151a20",
+      "text": "#c4cdd6",
+      "accent": "#3dff9e"
+    },
+    "fonts": {
+      "heading": "'Cinzel', 'Times New Roman', serif",
+      "body": "'Rajdhani', 'Segoe UI', 'Trebuchet MS', sans-serif"
+    },
+    "heroImage": null,
+    "background": null
+  }
+}

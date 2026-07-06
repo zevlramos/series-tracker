@@ -1,0 +1,358 @@
+/* Final Fantasy 7 — variant A "Under the Plate" (experiential layer, ADR-0010).
+   Dominant material: rusted plate steel — the tracker as a Shinra maintenance
+   terminal bolted under Midgar's plate. The pinned-terminal structure comes
+   from the shared pinned-frame plumbing (theme.json frame: "pinned",
+   ADR-0018); this file is only the steel on top of it. */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@400;500;600&display=swap');
+
+:root {
+  /* Void around the terminal (consumed by the shared pinned frame). */
+  --frame-inset: 1.25rem;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 72% -12%, rgba(130, 170, 210, 0.10), transparent 60%),
+    linear-gradient(180deg, #05070a 0%, #0a0d11 55%, #06080b 100%);
+}
+
+/* A shaft of plate-gap light falling across the void */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(115deg,
+    transparent 40%,
+    rgba(150, 190, 230, 0.04) 46%,
+    rgba(150, 190, 230, 0.09) 50%,
+    rgba(150, 190, 230, 0.04) 54%,
+    transparent 60%);
+  pointer-events: none;
+}
+
+/* The terminal slab: brushed steel, girder seams, corner rivets */
+#app {
+  position: relative;
+  background:
+    radial-gradient(circle 3px at 13px 13px, #39424c 2px, transparent 3px),
+    radial-gradient(circle 3px at calc(100% - 13px) 13px, #39424c 2px, transparent 3px),
+    radial-gradient(circle 3px at 13px calc(100% - 13px), #39424c 2px, transparent 3px),
+    radial-gradient(circle 3px at calc(100% - 13px) calc(100% - 13px), #39424c 2px, transparent 3px),
+    repeating-linear-gradient(0deg, transparent 0 52px, rgba(255, 255, 255, 0.020) 52px 53px),
+    repeating-linear-gradient(90deg, transparent 0 52px, rgba(0, 0, 0, 0.16) 52px 53px),
+    linear-gradient(180deg, #151a20 0%, #10151b 100%);
+  border: 1px solid #2b333c;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px #04060a,
+    0 18px 50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem);
+}
+
+/* Header — the terminal's stenciled faceplate */
+.series-header {
+  background: transparent;
+  padding-top: 1.4rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #232a31;
+}
+
+.series-header::before {
+  content: 'SHINRA ELECTRIC POWER COMPANY — ARCHIVE TERMINAL 07';
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  color: #b03a30;
+  margin-bottom: 0.7rem;
+}
+
+.series-header h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  color: #e6edf4;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid rgba(61, 255, 158, 0.35);
+  width: fit-content;
+  text-shadow: 0 0 22px rgba(61, 255, 158, 0.12);
+}
+
+.series-progress {
+  color: #3dff9e;
+  opacity: 0.85;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Sort bar — panel toggles */
+.sort-bar {
+  background: transparent;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0;
+  border-bottom: 1px solid #232a31;
+}
+
+.sort-btn {
+  background: #0d1116;
+  border: 1px solid #2b333c;
+  border-radius: 2px;
+  color: #7c8894;
+  opacity: 1;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.sort-btn:hover {
+  color: #c4cdd6;
+  opacity: 1;
+}
+
+.sort-btn.active {
+  color: #3dff9e;
+  border-color: rgba(61, 255, 158, 0.6);
+  box-shadow: 0 0 10px rgba(61, 255, 158, 0.18), inset 0 0 6px rgba(61, 255, 158, 0.08);
+}
+
+/* Bookmark strip — riveted district plates */
+.bookmark-bar {
+  padding-top: 0.6rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0;
+  border-bottom: 1px solid #232a31;
+  scrollbar-color: #2b333c transparent;
+}
+
+.bookmark-tab {
+  background: linear-gradient(180deg, #1a2027, #12171d);
+  border: 1px solid #2b333c;
+  border-radius: 2px;
+  color: #8a95a1;
+  opacity: 1;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.bookmark-tab:hover {
+  color: #c4cdd6;
+}
+
+.bookmark-tab.active {
+  background: linear-gradient(180deg, #16261e, #101b15);
+  color: #3dff9e;
+  border-color: rgba(61, 255, 158, 0.55);
+  box-shadow: 0 0 10px rgba(61, 255, 158, 0.2);
+  font-weight: 600;
+}
+
+/* TOC — the work-order roster */
+.viewport {
+  padding-top: 1rem;
+  padding-bottom: 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #2f3841 transparent;
+}
+
+.toc-list {
+  gap: 0;
+  border: 1px solid #232a31;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.toc-entry {
+  background: rgba(21, 26, 32, 0.6);
+  border-radius: 0;
+  border-bottom: 1px solid #232a31;
+  border-left: 3px solid transparent;
+  transition: background 0.15s, border-left-color 0.15s;
+}
+
+.toc-entry:last-child {
+  border-bottom: none;
+}
+
+.toc-entry:hover {
+  background: rgba(30, 38, 46, 0.85);
+  border-left-color: #3dff9e;
+}
+
+.toc-entry.done {
+  opacity: 1;
+  background: rgba(16, 22, 19, 0.6);
+}
+
+.toc-entry.done .toc-title {
+  color: #74907f;
+}
+
+.toc-title {
+  color: #d5dde5;
+  font-weight: 500;
+}
+
+.toc-reason {
+  color: #6b7784;
+  opacity: 1;
+  font-size: 0.76rem;
+}
+
+.toc-medium {
+  color: #7c8894;
+  opacity: 1;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+}
+
+.toc-status {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.status-done {
+  color: #3dff9e;
+  text-shadow: 0 0 8px rgba(61, 255, 158, 0.4);
+}
+
+.status-pending {
+  color: #5d6873;
+  opacity: 1;
+}
+
+/* Entry page — a unit's maintenance record, lit from above */
+.entry-page {
+  position: relative;
+  background: rgba(21, 26, 32, 0.6);
+  border: 1px solid #232a31;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.entry-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(170deg, rgba(170, 205, 240, 0.07), transparent 38%);
+  pointer-events: none;
+}
+
+.entry-title {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #e6edf4;
+  text-shadow: 0 0 20px rgba(61, 255, 158, 0.10);
+}
+
+.badge {
+  background: transparent;
+  border: 1px solid #3a434c;
+  border-radius: 2px;
+  color: #8a95a1;
+  letter-spacing: 0.1em;
+}
+
+.badge-mainline {
+  background: transparent;
+  color: #3dff9e;
+  border-color: rgba(61, 255, 158, 0.45);
+}
+
+.badge-spinoff {
+  background: transparent;
+  color: #d8574a;
+  border-color: rgba(216, 87, 74, 0.5);
+}
+
+.entry-status.status-done {
+  color: #3dff9e;
+  border-color: rgba(61, 255, 158, 0.45);
+}
+
+.entry-status.status-pending {
+  color: #7c8894;
+}
+
+.entry-lore-date {
+  color: #8a95a1;
+  opacity: 1;
+}
+
+.entry-lore-date-label {
+  color: #3dff9e;
+  opacity: 0.8;
+}
+
+.entry-summary {
+  color: #b7c1cb;
+}
+
+.entry-cover-img {
+  border-radius: 2px;
+  border: 1px solid #2b333c;
+}
+
+.entry-cover.cover-missing::before {
+  content: 'NO VISUAL RECORD';
+  background: repeating-linear-gradient(45deg, #10151b 0 12px, #12181e 12px 24px);
+  border: 1px dashed #3a434c;
+  border-radius: 2px;
+  color: #5d6873;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+}
+
+.edit-link {
+  color: #5d6873;
+}
+
+.edit-link:hover {
+  color: #3dff9e;
+}
+
+/* Page navigation — panel switches */
+.page-nav-btn {
+  background: #0d1116;
+  border: 1px solid #2b333c;
+  border-radius: 2px;
+  color: #8a95a1;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.page-nav-btn:hover:not(:disabled) {
+  background: #10161c;
+  color: #3dff9e;
+  border-color: rgba(61, 255, 158, 0.55);
+  box-shadow: 0 0 10px rgba(61, 255, 158, 0.18);
+}
+
+.page-nav-btn:disabled {
+  opacity: 0.25;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --frame-inset: 0.5rem;
+  }
+  #app {
+    padding: 0 0.9rem;
+  }
+  .series-header::before {
+    letter-spacing: 0.18em;
+  }
+}

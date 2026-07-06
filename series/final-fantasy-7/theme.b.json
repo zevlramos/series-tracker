@@ -1,0 +1,17 @@
+{
+  "layoutMode": "paged",
+  "tokens": {
+    "palette": {
+      "bg": "#03100b",
+      "surface": "#0a2018",
+      "text": "#d7efe3",
+      "accent": "#6fffc4"
+    },
+    "fonts": {
+      "heading": "'Cormorant Garamond', 'Georgia', serif",
+      "body": "'Jost', 'Avenir Next', 'Segoe UI', sans-serif"
+    },
+    "heroImage": null,
+    "background": null
+  }
+}
