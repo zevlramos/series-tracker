@@ -1,6 +1,6 @@
 ---
 name: theme-series
-description: Pitch bold, divergent theme directions for an existing Series as prototypes flippable in the live Shell. Use when the user wants to theme or re-theme a Series ("design a theme for X", "pitch theme directions"), or as create-series' go-bold alternative.
+description: Pitch bold, divergent theme directions for an existing Series as prototypes flippable in the live Shell. Use when the user wants to theme or re-theme a Series ("design a theme for X"), or as create-series' go-bold alternative.
 ---
 
 # theme-series
@@ -11,7 +11,7 @@ The maintainer names a published Series → you research its visual identity via
 subagent fan-out into a **Vibe Brief** → pitch N named **concept theses** → build each
 approved thesis as a full **theme triple** (`theme.<key>.json` + `theme.<key>.css` +
 optional `theme.<key>.js`) flippable in the live Shell → the maintainer picks, remixes,
-re-steers, or refuses → the winner ships by rename to the Series' real theme files.
+re-steers, or refuses → the winner ships as the Series' real theme files.
 
 Three refusable checkpoints (brief → deck → pitch), and refusing everything costs
 nothing: the Series keeps the theme it already has.
@@ -99,9 +99,8 @@ all first-class:
 - **Re-steer** — kill a slot; its replacement goes back through Step 1's research with
   the maintainer's steer, gets a new thesis (mini Checkpoint 2), and is rebuilt.
 - **Refuse all** → deterministic fallback: delete every variant file and the switcher,
-  restore the original `index.html`, commit the brief with a refusal verdict. The Series
-  keeps its current theme; if it never had one, offer create-series' single-shot
-  derivation.
+  restore the original `index.html`, commit the brief with a refusal verdict; if the
+  Series never had a theme to keep, offer create-series' single-shot derivation.
 
 ### 5. Ship the winner & persist
 
