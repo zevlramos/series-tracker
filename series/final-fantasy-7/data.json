@@ -1,0 +1,489 @@
+{
+  "slug": "final-fantasy-7",
+  "name": "Final Fantasy 7",
+  "entries": [
+    {
+      "id": "final-fantasy-vii-1997",
+      "title": "Final Fantasy VII (1997)",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": "1997-01-31",
+      "recommendedOrder": 1,
+      "recommendedReason": "The original game and the foundation of the whole universe — the natural starting point.",
+      "chronologicalOrder": 6,
+      "loreDate": "0007",
+      "summary": "Cloud Strife, an ex-Shinra soldier turned mercenary, joins the eco-terrorist group AVALANCHE to stop the Shinra Corporation from draining the Planet's life energy. The quest draws him into a conflict with the legendary SOLDIER Sephiroth and the fate of the world itself.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/c/c2/Final_Fantasy_VII_Box_Art.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": "final-fantasy-vii",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII"
+      ]
+    },
+    {
+      "id": "before-crisis-final-fantasy-vii",
+      "title": "Before Crisis -Final Fantasy VII-",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2004-09-24",
+      "recommendedOrder": 2,
+      "recommendedReason": "The Turks prequel, placed here by its 2004 release; never released outside Japan.",
+      "chronologicalOrder": 3,
+      "loreDate": "0001",
+      "summary": "A prequel following a squad of Shinra's Turks during the six years before the events of the original Final Fantasy VII, exploring their missions and moral conflicts as they investigate SOLDIER, Sephiroth's past, and the rise of AVALANCHE. An episodic mobile action-RPG released for Japanese FOMA phones on a subscription basis.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/c/c3/Final_fantasy_vii_before_crisis_logo.PNG",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Before_Crisis:_Final_Fantasy_VII"
+      ]
+    },
+    {
+      "id": "the-maiden-who-travels-the-planet",
+      "title": "The Maiden Who Travels the Planet",
+      "medium": "novel",
+      "branch": "spinoff",
+      "releaseDate": "2005-09-09",
+      "recommendedOrder": 3,
+      "recommendedReason": "Novella epilogue to the original game, published in the Ultimania Omega; slots here by publication date.",
+      "chronologicalOrder": 7,
+      "loreDate": "0007",
+      "summary": "A novella by Benny Matsuyama (Studio BentStuff) following Aerith Gainsborough's spirit through the Lifestream from the moment of her death to the ending of Final Fantasy VII, exploring the nature of the afterlife and the planet's collective consciousness. Published as bonus fiction inside the Final Fantasy VII Ultimania Omega guidebook.",
+      "image": null,
+      "imageUrl": "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1372550332i/18139055.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://finalfantasy.fandom.com/wiki/Hoshi_o_Meguru_Otome",
+        "https://www.goodreads.com/book/show/18139055-the-maiden-who-travels-the-planet",
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_Ultimania_Omega"
+      ]
+    },
+    {
+      "id": "last-order-final-fantasy-vii",
+      "title": "Last Order: Final Fantasy VII",
+      "medium": "video",
+      "branch": "spinoff",
+      "releaseDate": "2005-09-14",
+      "recommendedOrder": 4,
+      "recommendedReason": "OVA retelling of the Nibelheim Incident, bundled with Advent Children's Japanese release.",
+      "chronologicalOrder": 4,
+      "loreDate": "0002",
+      "summary": "An original video animation by Madhouse retelling the Nibelheim Incident, depicting Sephiroth's discovery of Jenova and destruction of the town, and Zack and Cloud's escape from Shinra's experiments. Framed as a flashback narrated by Turks leader Tseng.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/thumb/1/1e/Last_Order_Poster.jpg/250px-Last_Order_Poster.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Last_Order:_Final_Fantasy_VII",
+        "https://en.wikipedia.org/wiki/Compilation_of_Final_Fantasy_VII",
+        "https://www.imdb.com/title/tt0489134/"
+      ]
+    },
+    {
+      "id": "reminiscence-of-final-fantasy-vii",
+      "title": "Reminiscence of Final Fantasy VII",
+      "medium": "video",
+      "branch": "spinoff",
+      "releaseDate": "2005-09-14",
+      "recommendedOrder": 5,
+      "recommendedReason": "A recap featurette of the original game, bundled with Advent Children's special edition.",
+      "chronologicalOrder": 8,
+      "loreDate": "0007",
+      "summary": "A roughly 24-minute story-digest featurette recapping the plot of the original 1997 Final Fantasy VII game, built from re-edited in-game cutscenes and FMV footage set to music and narration. Included as bonus content on the Japanese special-edition release of Advent Children.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://www.imdb.com/title/tt1693875/",
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII:_Advent_Children"
+      ]
+    },
+    {
+      "id": "dirge-of-cerberus-final-fantasy-vii-2006",
+      "title": "Dirge of Cerberus -Final Fantasy VII- (2006)",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2006-01-26",
+      "recommendedOrder": 6,
+      "recommendedReason": "Vincent's shooter sequel, one year after Advent Children in release and in lore.",
+      "chronologicalOrder": 18,
+      "loreDate": "0010",
+      "summary": "Three years after Meteorfall, Vincent Valentine is drawn into a battle against Deepground, an elite SOLDIER faction seeking to awaken the Weapon Omega and annihilate the Planet. A third-person shooter blending Final Fantasy VII lore with real-time gunplay.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/1/11/Dirgeofcerberususbox.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": "dirge-of-cerberus",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dirge_of_Cerberus:_Final_Fantasy_VII"
+      ]
+    },
+    {
+      "id": "dirge-of-cerberus-lost-episode-final-fantasy-vii-2006",
+      "title": "Dirge of Cerberus Lost Episode -Final Fantasy VII- (2006)",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2006-08-22",
+      "recommendedOrder": 7,
+      "recommendedReason": "Mobile midquel companion to Dirge of Cerberus; largely lost media today.",
+      "chronologicalOrder": 19,
+      "loreDate": "0010",
+      "summary": "A fully-voiced mobile midquel bridging into Dirge of Cerberus: Vincent investigates the Shinra Mansion en route to the main game's events, uncovering more of his own past and the mystery of the Protomateria while evading Deepground soldiers. Released for Amp'd Mobile and Verizon V Cast phones in North America ahead of a later Japanese release.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://finalfantasy.fandom.com/wiki/Dirge_of_Cerberus_Lost_Episode_-Final_Fantasy_VII-",
+        "https://gamefaqs.gamespot.com/mobile/933150-dirge-of-cerberus-lost-episode-final-fantasy-vii-"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-advent-children-complete-2009",
+      "title": "Final Fantasy VII: Advent Children Complete (2009)",
+      "medium": "film",
+      "branch": "mainline",
+      "releaseDate": "2009-04-16",
+      "recommendedOrder": 8,
+      "recommendedReason": "Extended recut of Advent Children; slots at its 2009 Blu-ray release.",
+      "chronologicalOrder": 16,
+      "loreDate": "0009",
+      "summary": "A recut, extended version of Advent Children with substantially upgraded visual quality (roughly 1,000 revised scenes) and about 26 minutes of additional/altered footage compared to the 2005 original. Story and characters are unchanged; it retells Cloud Strife's fight against Sephiroth's remnants and the Geostigma crisis with expanded scenes.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": false,
+      "versionGroup": "advent-children",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII:_Advent_Children",
+        "https://hollywoodtheatre.org/show/final-fantasy-vii-advent-children-complete/",
+        "https://www.amazon.com/Final-Fantasy-VII-Children-Complete/dp/B001YYQ9SS"
+      ]
+    },
+    {
+      "id": "on-the-way-to-a-smile-episode-denzel",
+      "title": "On the Way to a Smile - Episode: Denzel",
+      "medium": "video",
+      "branch": "spinoff",
+      "releaseDate": "2009-04-16",
+      "recommendedOrder": 9,
+      "recommendedReason": "OVA adaptation of the Denzel chapter, released alongside Advent Children Complete.",
+      "chronologicalOrder": 15,
+      "loreDate": "0008",
+      "summary": "An OVA by A-1 Pictures and BeStack adapting the 'Episode: Denzel' chapter of Kazushige Nojima's On the Way to a Smile novella. Set four years after Meteorfall, it follows the orphan Denzel's request to join the World Regenesis Organization and his path toward the events of Advent Children.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://www.animenewsnetwork.com/encyclopedia/anime.php?id=11339",
+        "https://en.wikipedia.org/wiki/Compilation_of_Final_Fantasy_VII",
+        "https://www.imdb.com/title/tt1980204/"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-on-the-way-to-a-smile",
+      "title": "Final Fantasy VII: On the Way to a Smile",
+      "medium": "novel",
+      "branch": "mainline",
+      "releaseDate": "2009-04-16",
+      "recommendedOrder": 10,
+      "recommendedReason": "Short-story bridge between the original game and Advent Children, collected in 2009.",
+      "chronologicalOrder": 9,
+      "loreDate": "0007",
+      "summary": "A collection of six short stories bridging the two years between Final Fantasy VII and Advent Children, following Cloud, Tifa, Barret, Yuffie, Red XIII, and the Shinra remnants as they cope with the aftermath of Meteorfall. A two-part \"Lifestream\" story also follows Sephiroth and Aerith. Early chapters were serialized online and in a 2005 prologue booklet before being collected, revised, and expanded with new episodes into this 2009 book.",
+      "image": null,
+      "imageUrl": "https://images.yenpress.com/imgs/9781975382353.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Compilation_of_Final_Fantasy_VII",
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII:_On_the_Way_to_a_Smile",
+        "https://yenpress.com/titles/9781975382353-final-fantasy-vii-on-the-way-to-a-smile"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-the-kids-are-alright-a-turks-side-story",
+      "title": "Final Fantasy VII: The Kids Are Alright: A Turks Side Story",
+      "medium": "novel",
+      "branch": "spinoff",
+      "releaseDate": "2011-12-15",
+      "recommendedOrder": 11,
+      "recommendedReason": "Turks side-story novel from 2011, set shortly before Advent Children.",
+      "chronologicalOrder": 17,
+      "loreDate": "0009",
+      "summary": "A side-story novel centered on the Turks (Tseng, Rude, Reno, Elena) in the period around Advent Children, illustrated by Sho-u Tajima. It fleshes out their personal histories and covert operations for Shinra during the post-Meteorfall recovery.",
+      "image": null,
+      "imageUrl": "https://images.yenpress.com/imgs/9781975382360.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_The_Kids_Are_Alright:_A_Turks_Side_Story",
+        "https://yenpress.com/titles/9781975382360-final-fantasy-vii-the-kids-are-alright-a-turks-side-story"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-remake-picturing-the-past",
+      "title": "Final Fantasy VII Remake: Picturing the Past",
+      "medium": "novel",
+      "branch": "spinoff",
+      "releaseDate": "2020-03-19",
+      "recommendedOrder": 12,
+      "recommendedReason": "Short-story glimpse of Aerith's childhood, published in the Remake World Preview guidebook.",
+      "chronologicalOrder": 10,
+      "loreDate": "0007",
+      "summary": "A short story by Kazushige Nojima giving a glimpse of Aerith Gainsborough's childhood, told from the perspective of a Shinra trooper who knew her and later investigates the consequences of a photograph tied to her past. Originally an exclusive bonus feature in the Final Fantasy VII Remake: World Preview guidebook.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_Remake_World_Preview",
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_Remake:_Picturing_the_Past"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-remake-intergrade-2021",
+      "title": "Final Fantasy VII Remake Intergrade (2021)",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": "2021-06-10",
+      "recommendedOrder": 13,
+      "recommendedReason": "PS5 enhanced version of Remake adding Yuffie's INTERmission episode.",
+      "chronologicalOrder": 11,
+      "loreDate": "0007",
+      "summary": "A PS5 enhanced re-release of Final Fantasy VII Remake with graphical and performance upgrades, a photo mode, and Classic difficulty. Adds a new original episode, INTERmission, starring Yuffie Kisaragi as she infiltrates Midgar to steal materia for Wutai.",
+      "image": null,
+      "imageUrl": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1462040/header.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": "ff7-remake",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Remake",
+        "https://blog.playstation.com/2021/02/25/final-fantasy-vii-remake-intergrade-arrives-on-ps5-june-10-2021/"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-remake-traces-of-two-pasts",
+      "title": "Final Fantasy VII Remake: Traces of Two Pasts",
+      "medium": "novel",
+      "branch": "spinoff",
+      "releaseDate": "2021-07-15",
+      "recommendedOrder": 14,
+      "recommendedReason": "Tifa and Aerith backstory novel published between Remake and Rebirth.",
+      "chronologicalOrder": 5,
+      "loreDate": "0002",
+      "summary": "A novel set around the early events of Rebirth, told in alternating chapters that trace Tifa Lockhart's departure from Nibelheim and journey to Midgar, and Aerith Gainsborough's childhood with her mother Ifalna and later life in the Midgar slums. The English edition appends the earlier short story \"Picturing the Past\" as a coda.",
+      "image": null,
+      "imageUrl": "https://fyre.cdn.sewest.net/manga-books/620cd7709696ff00121e8747/cover_img_247x350_ff7r-traceoftwopasts_coverfinal-rFaXBtNKZ.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://squareenixmangaandbooks.square-enix-games.com/en-us/product/9781646091775",
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_Remake_Trace_of_Two_Pasts"
+      ]
+    },
+    {
+      "id": "crisis-core-final-fantasy-vii-reunion-2022",
+      "title": "Crisis Core -Final Fantasy VII- Reunion (2022)",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2022-12-13",
+      "recommendedOrder": 15,
+      "recommendedReason": "2022 remaster of Crisis Core; slots here by its own release date.",
+      "chronologicalOrder": 2,
+      "loreDate": "0000",
+      "summary": "A full remaster of Crisis Core, retelling Zack Fair's story with rebuilt graphics, a reworked action combat system, and newly re-recorded voice acting. Released simultaneously across PS4, PS5, Xbox One, Xbox Series X/S, Switch, and PC.",
+      "image": null,
+      "imageUrl": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1608070/header.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": "crisis-core",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Crisis_Core:_Final_Fantasy_VII",
+        "https://store.steampowered.com/app/1608070/CRISIS_CORE_FINAL_FANTASY_VII_REUNION/"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-ever-crisis-2023",
+      "title": "Final Fantasy VII Ever Crisis (2023)",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2023-09-07",
+      "recommendedOrder": 16,
+      "recommendedReason": "Mobile gacha retelling of the whole Compilation; slots here by release date.",
+      "chronologicalOrder": 1,
+      "loreDate": null,
+      "summary": "A free-to-play mobile and PC gacha RPG retelling the entire Compilation of Final Fantasy VII — the original game, Advent Children, Before Crisis, Crisis Core, Dirge of Cerberus, and The First Soldier — across selectable chapters using an ATB-based combat system with a modernized cast.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/4/46/Ever_Crisis_logo.png",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII:_Ever_Crisis"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-rebirth-2024",
+      "title": "Final Fantasy VII Rebirth (2024)",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": "2024-02-29",
+      "recommendedOrder": 17,
+      "recommendedReason": "Second installment of the Remake trilogy, continuing the journey beyond Midgar.",
+      "chronologicalOrder": 12,
+      "loreDate": "0007",
+      "summary": "The second installment of the Remake trilogy, picking up after the party's escape from Midgar as Cloud and AVALANCHE journey across the wider world to stop Shinra and confront a returned Sephiroth. Covers the events of the original Final Fantasy VII up through the Forgotten Capital, with reordered and expanded story beats.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/7/75/Boxart_for_Final_Fantasy_VII_Rebirth.png",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Rebirth"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-rebirth-dear-destiny",
+      "title": "Final Fantasy VII Rebirth: Dear Destiny",
+      "medium": "novel",
+      "branch": "spinoff",
+      "releaseDate": "2026-01-30",
+      "recommendedOrder": 18,
+      "recommendedReason": "Novel sequel to Traces of Two Pasts, released ahead of the trilogy's finale.",
+      "chronologicalOrder": 13,
+      "loreDate": "0007",
+      "summary": "A direct sequel to Traces of Two Pasts by Kazushige Nojima, continuing Tifa's and Aerith's stories in the lead-up to Rebirth: Tifa struggles with memories of Nibelheim while running Seventh Heaven and evading Turks surveillance of Avalanche, while Aerith sells flowers in Midgar and reunites with someone dear to her. The volume also includes a bonus short story about Cloud's time as a Shinra trooper.",
+      "image": null,
+      "imageUrl": "https://cdn11.bigcommerce.com/s-6rs11v9w2d/images/stencil/1280x1280/products/4073/21032/9798899100826.dz__13020.1782765260.jpg",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://noisypixel.net/final-fantasy-vii-rebirth-dear-destiny-novel/",
+        "https://www.siliconera.com/ffvii-rebirth-dear-destiny-novel-follows-cloud-aerith-tifa/",
+        "https://na.store.square-enix-games.com/final-fantasy-vii-rebirth_-dear-destiny"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-revelation",
+      "title": "Final Fantasy VII Revelation",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": null,
+      "recommendedOrder": 19,
+      "recommendedReason": "Unreleased finale of the Remake trilogy (expected 2027); undated, so it sorts last.",
+      "chronologicalOrder": 14,
+      "loreDate": "0007",
+      "summary": "The third and final entry in the Remake trilogy, announced for simultaneous release on PS5, Xbox Series X/S, Switch 2, and Windows in spring 2027. Intended to conclude the story begun in Remake and Rebirth, featuring open-world design and a controllable airship, the Highwind.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/4/47/Final_Fantasy_VII_Revelation_cover_art.png",
+      "status": false,
+      "excluded": false,
+      "versionGroup": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Revelation",
+        "https://www.rpgsite.net/news/20542-final-fantasy-vii-remake-part-3-revelation-ff7r-part-3"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-international-1997",
+      "title": "Final Fantasy VII International (1997)",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": "1997-10-02",
+      "recommendedOrder": null,
+      "recommendedReason": "Japan-only enhanced re-release of the original; slots directly after it by release date.",
+      "chronologicalOrder": null,
+      "loreDate": "0007",
+      "summary": "A Japan-only enhanced re-release of Final Fantasy VII adding rebalanced difficulty, restored ability text, and a bonus fourth disc (\"Perfect Guide\") functioning as an in-depth strategy encyclopedia never released outside Japan. Its gameplay changes became the baseline for every later worldwide port of the game.",
+      "image": null,
+      "imageUrl": null,
+      "status": false,
+      "excluded": true,
+      "versionGroup": "final-fantasy-vii",
+      "sources": [
+        "https://finalfantasy.fandom.com/wiki/Final_Fantasy_VII_version_differences",
+        "https://finalfantasy.fandom.com/wiki/International_Version"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-advent-children-2005",
+      "title": "Final Fantasy VII: Advent Children (2005)",
+      "medium": "film",
+      "branch": "mainline",
+      "releaseDate": "2005-09-14",
+      "recommendedOrder": null,
+      "recommendedReason": "The film sequel set two years after the original game — the Compilation's centerpiece.",
+      "chronologicalOrder": null,
+      "loreDate": "0009",
+      "summary": "Set two years after Final Fantasy VII, the film follows Cloud Strife as he battles a trio of remnants seeking to resurrect Sephiroth using remains of the alien Jenova. Cloud must overcome his guilt and isolation to save children afflicted by a mysterious disease called Geostigma, culminating in a final confrontation with a resurrected Sephiroth.",
+      "image": null,
+      "imageUrl": "https://media.themoviedb.org/t/p/w300_and_h450_face/pTIXM2yu8McSlcQVs1VjVSNC45x.jpg",
+      "status": false,
+      "excluded": true,
+      "versionGroup": "advent-children",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII:_Advent_Children",
+        "https://en.wikipedia.org/wiki/Compilation_of_Final_Fantasy_VII",
+        "https://www.themoviedb.org/movie/647-final-fantasy-vii-advent-children"
+      ]
+    },
+    {
+      "id": "crisis-core-final-fantasy-vii-2007",
+      "title": "Crisis Core -Final Fantasy VII- (2007)",
+      "medium": "game",
+      "branch": "spinoff",
+      "releaseDate": "2007-09-13",
+      "recommendedOrder": null,
+      "recommendedReason": "Zack's PSP prequel from 2007; its ending leads directly into the original game.",
+      "chronologicalOrder": null,
+      "loreDate": "0000",
+      "summary": "Follows Zack Fair, a member of Shinra's elite SOLDIER unit, as he searches for his missing mentor Genesis and uncovers the truth behind Project G, Sephiroth's origins, and the tragedy at Nibelheim. Culminates in the events immediately preceding the original Final Fantasy VII, including the passing of the Buster Sword to Cloud.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/3/32/Crisis_Core.png",
+      "status": false,
+      "excluded": true,
+      "versionGroup": "crisis-core",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Crisis_Core:_Final_Fantasy_VII"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii-remake-2020",
+      "title": "Final Fantasy VII Remake (2020)",
+      "medium": "game",
+      "branch": "mainline",
+      "releaseDate": "2020-04-10",
+      "recommendedOrder": null,
+      "recommendedReason": "First installment of the Remake trilogy, opening the modern retelling of the story.",
+      "chronologicalOrder": null,
+      "loreDate": "0007",
+      "summary": "The first installment of an intended trilogy reimagining the original 1997 game, covering the Midgar arc in full. Cloud Strife joins the eco-terrorist group AVALANCHE against the Shinra Corporation, with real-time action combat replacing the original's turn-based system and new mysteries (the Whispers) hinting the story may diverge from its source.",
+      "image": null,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/en/c/ce/FFVIIRemake.png",
+      "status": false,
+      "excluded": true,
+      "versionGroup": "ff7-remake",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Remake"
+      ]
+    }
+  ]
+}
