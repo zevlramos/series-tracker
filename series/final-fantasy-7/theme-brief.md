@@ -68,4 +68,10 @@ None — all five facets returned findings with sources.
 
 ## Verdict
 
-_(appended at the end of the session)_
+- Theses pitched:
+  - a — Under the Plate — rusted plate steel (Shinra maintenance terminal, pinned frame, CSS-only)
+  - b — Lifestream — luminous mako energy (glass presences in the stream; theme.js mote drift on page flips under the ADR-0017 contract)
+  - c — Menu Screen, 1997 — the PS1 menu window (navy gradient glass in grey bevel rings on a black field, VT323, ☞ hand cursor, pinned frame, CSS-only)
+- Chosen: **c — Menu Screen, 1997** — maintainer's pick ("winner by a mile"), no evolve rounds requested. First theme for this Series (no incumbent to diverge from); the agent's recommendation had been a, overruled by the pick.
+- Refused: a and b (deleted with the switcher at ship).
+- Structural ideas deferred to Layout-Mode/Shell-knob follow-ups: b's ambient-particle layer (atmosphere DOM stirred per `shell:render`) demoed well and is plausibly reusable by another Series — candidate for a "promote to shared Shell knob" issue per ADR-0017 if wanted.
