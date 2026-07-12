@@ -337,7 +337,7 @@
       "summary": "Now a federal agent, Leon S. Kennedy is dispatched to an isolated rural Spanish village to rescue the President's kidnapped daughter, Ashley Graham. There he confronts the fanatical Los Illuminados cult and villagers controlled by the parasitic Las Plagas, fighting to escape with her alive.",
       "image": null,
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/header.jpg",
-      "status": false,
+      "status": true,
       "excluded": false,
       "versionGroup": "re4",
       "sources": [
