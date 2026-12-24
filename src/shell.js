@@ -1,19 +1,25 @@
 import { parseSeries } from './modules/parse-series.js';
-import { Pager } from './modules/pager.js';
 import { availableSorts, sortEntries, visibleEntries } from './modules/sort-engine.js';
 import { presentEntry } from './modules/present-entry.js';
 import { themeToCssVars } from './modules/theme-mapper.js';
 import { validateTheme } from '../pipeline/validate-theme.js';
 import { esc } from './modules/escape.js';
+import { reducedMotion } from './modules/reduced-motion.js';
+import { countDone } from './modules/status.js';
+import { parseRoute, buildRoute, resolveRoute } from './modules/route.js';
 
 const REPO_COORDS = { owner: 'zevlramos', repo: 'series-tracker', branch: 'main' };
 
-export async function initShell(root, seriesPath) {
+// `loadView` imports a Series' own view.js (ADR-0019). The Shell keeps the data,
+// the URL, history, keys, focus and scroll; the view only draws. Without one,
+// the Shell draws the Paged layout itself.
+export async function initShell(root, seriesPath, { loadView } = {}) {
   root.innerHTML = '<p class="loading">Loading…</p>';
 
-  const [dataResult, themeResult] = await Promise.all([
+  const [dataResult, themeResult, viewModule] = await Promise.all([
     fetchJson(`${seriesPath}/data.json`),
-    fetchJson(`${seriesPath}/theme.json`).catch(() => null)
+    fetchJson(`${seriesPath}/theme.json`).catch(() => null),
+    loadView?.().catch(reportView)
   ]);
 
   if (!dataResult.ok) {
@@ -50,17 +56,150 @@ export async function initShell(root, seriesPath) {
       console.warn('Invalid theme.json, using defaults:', e.message);
     }
   }
+  const sorts = availableSorts(series);
+  const ordered = Object.fromEntries(sorts.map(mode => [mode, sortEntries(series.entries, mode)]));
+  const ids = new Set(series.entries.map(e => e.id));
+  const pageTitle = document.title;
+
+  const resolveState = () => {
+    const { entryId, order } = resolveRoute(parseRoute(location.hash), {
+      orders: sorts,
+      hasEntry: id => ids.has(id)
+    });
+    const entries = ordered[order];
+    const index = entryId ? entries.findIndex(e => e.id === entryId) : -1;
+    return { mode: entryId ? 'page' : 'toc', order, entries, index, entry: entries[index] ?? null };
+  };
+
+  const ctx = {
+    series,
+    sorts,
+    present: entry => presentEntry(entry, REPO_COORDS, series.slug),
+    href: buildRoute,
+    go: route => { location.hash = buildRoute(route); }
+  };
+
+  let state = null;
+  let view = null;
+  const mount = (create) => {
+    root.innerHTML = '';
+    view = create(root, ctx);
+  };
+  const mountPaged = () => mount(() => createPagedView(root, ctx, { pageTurn3d, framePinned }));
+  // List scroll offsets survive opening an entry, Back, and a refresh.
+  const scrollKey = order => `scroll:${location.pathname}:${order}`;
+  const scroller = () => view.scroller ?? document.scrollingElement;
+  const rememberScroll = () => {
+    if (state?.mode !== 'toc') return;
+    try { sessionStorage.setItem(scrollKey(state.order), String(scroller().scrollTop)); } catch { /* storage blocked */ }
+  };
+  const recallScroll = order => {
+    try { return Number(sessionStorage.getItem(scrollKey(order))) || 0; } catch { return 0; }
+  };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pagehide', rememberScroll);
+
+  // The document has already scrolled by the time hashchange fires in some
+  // browsers, so the offset is recorded as it changes, not on the way out.
+  let scrollTimer = 0;
+  window.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(rememberScroll, 80);
+  }, { passive: true, capture: true });
+
+  function update() {
+    const prev = state;
+    const next = resolveState();
+    if (prev && prev.mode === next.mode && prev.order === next.order && prev.entry === next.entry) return;
+    clearTimeout(scrollTimer);
+    rememberScroll();
+    state = next;
+
+    root.dataset.view = next.mode;
+    document.title = next.entry ? `${next.entry.title} — ${pageTitle}` : pageTitle;
+    view.render(next, prev);
+
+    // A new order starts at the top; returning from an entry goes back to the
+    // row it was opened from.
+    const orderChanged = prev?.mode === 'toc' && next.mode === 'toc';
+    scroller().scrollTop = next.mode === 'toc' && !orderChanged ? recallScroll(next.order) : 0;
+
+    if (prev) moveFocus(next, prev);
+
+    // The signal a Series' theme.js listens for (ADR-0017); the Shell must
+    // never depend on whether anyone is listening.
+    root.dispatchEvent(new CustomEvent('shell:render', {
+      bubbles: true,
+      detail: {
+        mode: next.mode,
+        entryId: next.entry?.id ?? null,
+        index: next.index,
+        total: next.entries.length
+      }
+    }));
+  }
+
+  function moveFocus(next, prev) {
+    if (next.mode === 'page') {
+      root.querySelector('.entry-title')?.focus({ preventScroll: true });
+      return;
+    }
+    if (prev.mode !== 'page') return;
+    const row = root.querySelector(`.toc-entry[data-entry-id="${CSS.escape(prev.entry.id)}"]`);
+    if (!row) return;
+    row.querySelector('a')?.focus({ preventScroll: true });
+    // Paging through entries can end far from the row the reader left.
+    const box = row.getBoundingClientRect();
+    const frame = view.scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    if (box.top < frame.top || box.bottom > frame.bottom) row.scrollIntoView({ block: 'center' });
+  }
+
+  window.addEventListener('hashchange', update);
+
+  // Left/Right page through entries and Escape returns to the contents. A
+  // widget that wants these keys for itself calls preventDefault.
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (state.mode !== 'page' || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    const { entries, index, order } = state;
+    if (e.key === 'Escape') ctx.go({ order });
+    else if (e.key === 'ArrowLeft' && index > 0) ctx.go({ entryId: entries[index - 1].id, order });
+    else if (e.key === 'ArrowRight' && index < entries.length - 1) ctx.go({ entryId: entries[index + 1].id, order });
+    else return;
+    e.preventDefault();
+  });
+
+  if (viewModule) {
+    try {
+      mount(viewModule.createView);
+      update();
+      return;
+    } catch (err) {
+      reportView(err);
+      state = null;
+    }
+  }
+  if (loadView) {
+    // The Series' theme.css styles its own view's markup, not this one's.
+    document.querySelector('link[href="theme.css"]')?.remove();
+  }
+  mountPaged();
+  update();
+}
+
+function reportView(err) {
+  console.error('view.js failed, using the standard layout:', err);
+}
+
+// The Paged layout: a contents list, one entry per page, and a bookmark strip.
+function createPagedView(root, ctx, { pageTurn3d, framePinned }) {
+  const { series, sorts } = ctx;
   if (pageTurn3d) root.classList.add('page-turn-3d');
   // On <html>, not #app: the pinned frame's overscroll rule only works on the
   // root element (overscroll-behavior does not propagate up from descendants).
   if (framePinned) document.documentElement.classList.add('frame-pinned');
 
-  const sorts = availableSorts(series);
-  let currentSort = 'recommended';
-  let orderedEntries = sortEntries(series.entries, currentSort);
-  let pager = new Pager(orderedEntries);
-
-  root.innerHTML = '';
+  let state = null;
 
   const header = document.createElement('header');
   header.className = 'series-header';
@@ -68,6 +207,7 @@ export async function initShell(root, seriesPath) {
 
   const progressEl = document.createElement('div');
   progressEl.className = 'series-progress';
+  updateProgress(progressEl, series);
   header.appendChild(progressEl);
 
   root.appendChild(header);
@@ -80,14 +220,7 @@ export async function initShell(root, seriesPath) {
 
   let sortBar = null;
   if (sorts.length > 1) {
-    sortBar = buildSortBar(sorts, currentSort, (mode) => {
-      currentSort = mode;
-      orderedEntries = sortEntries(series.entries, currentSort);
-      pager = new Pager(orderedEntries);
-      pager.onChange(render);
-      rebuildBookmarkBar();
-      render();
-    });
+    sortBar = buildSortBar(sorts, mode => ctx.go({ entryId: state.entry?.id, order: mode }));
     root.appendChild(sortBar);
   }
 
@@ -98,15 +231,25 @@ export async function initShell(root, seriesPath) {
   viewport.className = 'viewport';
   root.appendChild(viewport);
 
-  let prevPagerState = null;
   let flipping = false;
 
   const bookmarkBar = () => bookmarkContainer.firstElementChild;
+  const syncBookmarks = () => {
+    const bar = bookmarkBar();
+    if (bar) updateBookmarkBar(bar, state);
+  };
 
-  function rebuildBookmarkBar() {
+  const go = entryId => ctx.go({ entryId, order: state.order });
+  const href = entryId => ctx.href({ entryId, order: state.order });
+
+  function showOrder() {
+    sortBar?.querySelectorAll('.sort-btn').forEach(btn => {
+      const active = btn.dataset.sortMode === state.order;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
     bookmarkContainer.innerHTML = '';
-    const bar = buildBookmarkBar(pager);
-    bookmarkContainer.appendChild(bar);
+    bookmarkContainer.appendChild(buildBookmarkBar(state, href));
   }
 
   function flipDir(prev, cur) {
@@ -117,25 +260,15 @@ export async function initShell(root, seriesPath) {
   }
 
   function renderContent() {
-    if (pager.state.mode === 'toc') {
-      renderTOC(viewport, series, pager, orderedEntries);
-    } else {
-      renderPage(viewport, pager, series.slug);
-    }
-    // The only sanctioned signal for a Series' theme.js (ADR-0017); the Shell
-    // must never depend on whether anyone is listening.
-    root.dispatchEvent(new CustomEvent('shell:render', {
-      bubbles: true,
-      detail: { mode: pager.state.mode }
-    }));
+    if (state.mode === 'toc') renderTOC(viewport, ctx, state, href);
+    else renderPage(viewport, ctx, state, go);
   }
 
-  function render() {
-    updateProgress(progressEl, series);
+  function render(next, prev) {
+    state = next;
+    if (state.order !== prev?.order) showOrder();
 
-    const curState = pager.state;
-    const dir = pageTurn3d ? flipDir(prevPagerState, curState) : null;
-    prevPagerState = curState;
+    const dir = pageTurn3d && !reducedMotion() ? flipDir(prev, state) : null;
 
     if (dir && !flipping) {
       if (dir === 'forward') {
@@ -147,23 +280,18 @@ export async function initShell(root, seriesPath) {
         renderContent();
         startFlip(viewport.cloneNode(true), flipRect(), 'ds-flip-backward');
       }
-    } else if (pageTurn3d) {
-      renderContent();
-      const bar = bookmarkBar();
-      if (bar) updateBookmarkBar(bar, pager);
-    } else {
-      const bar = bookmarkBar();
-      if (bar) updateBookmarkBar(bar, pager);
-      viewport.classList.remove('flip-ready');
-      viewport.classList.add('flipping');
-      requestAnimationFrame(() => {
-        renderContent();
-        requestAnimationFrame(() => {
-          viewport.classList.remove('flipping');
-          viewport.classList.add('flip-ready');
-        });
-      });
+      return;
     }
+
+    renderContent();
+    syncBookmarks();
+    if (pageTurn3d) return;
+    viewport.classList.remove('flip-ready');
+    viewport.classList.add('flipping');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      viewport.classList.remove('flipping');
+      viewport.classList.add('flip-ready');
+    }));
   }
 
   function flipRect() {
@@ -176,8 +304,7 @@ export async function initShell(root, seriesPath) {
     flipping = true;
     pinAndFlip(clone, rect, animName, () => {
       flipping = false;
-      const bar = bookmarkBar();
-      if (bar) updateBookmarkBar(bar, pager);
+      syncBookmarks();
     });
   }
 
@@ -200,9 +327,7 @@ export async function initShell(root, seriesPath) {
     if (target) target.scrollTop += toPixelDelta(e, target);
   }, { passive: true });
 
-  rebuildBookmarkBar();
-  pager.onChange(render);
-  render();
+  return { render, scroller: framePinned ? viewport : null };
 }
 
 function pinAndFlip(cloneEl, rect, animName, onComplete) {
@@ -246,12 +371,15 @@ function applyTheme(theme) {
 }
 
 function updateProgress(el, series) {
-  const done = series.entries.filter(e => e.status).length;
+  const done = countDone(series.entries);
   const total = series.entries.length;
   el.textContent = `${done} / ${total} completed`;
+  el.dataset.done = done;
+  el.dataset.total = total;
+  el.style.setProperty('--progress', total ? done / total : 0);
 }
 
-function buildSortBar(sorts, activeSort, onSort) {
+function buildSortBar(sorts, onSort) {
   const bar = document.createElement('div');
   bar.className = 'sort-bar';
 
@@ -259,36 +387,34 @@ function buildSortBar(sorts, activeSort, onSort) {
 
   for (const mode of sorts) {
     const btn = document.createElement('button');
-    btn.className = 'sort-btn' + (mode === activeSort ? ' active' : '');
+    btn.className = 'sort-btn';
     btn.textContent = LABELS[mode] || mode;
     btn.dataset.sortMode = mode;
-    btn.addEventListener('click', () => {
-      bar.querySelector('.sort-btn.active')?.classList.remove('active');
-      btn.classList.add('active');
-      onSort(mode);
-    });
+    btn.addEventListener('click', () => onSort(mode));
     bar.appendChild(btn);
   }
 
   return bar;
 }
 
-function buildBookmarkBar(pager) {
+// `href(entryId)` links to an entry in the current order; no id means contents.
+function buildBookmarkBar({ entries }, href) {
   const nav = document.createElement('nav');
   nav.className = 'bookmark-bar';
+  nav.setAttribute('aria-label', 'Entries');
 
-  const tocTab = document.createElement('button');
+  const tocTab = document.createElement('a');
+  tocTab.href = href(null);
   tocTab.className = 'bookmark-tab bookmark-toc';
   tocTab.textContent = 'Contents';
-  tocTab.addEventListener('click', () => pager.toTOC());
   nav.appendChild(tocTab);
 
-  for (const entry of pager.entries) {
-    const tab = document.createElement('button');
+  for (const entry of entries) {
+    const tab = document.createElement('a');
+    tab.href = href(entry.id);
     tab.className = 'bookmark-tab';
     tab.dataset.entryId = entry.id;
     tab.textContent = entry.title;
-    tab.addEventListener('click', () => pager.jumpTo(entry.id));
     nav.appendChild(tab);
   }
 
@@ -307,20 +433,17 @@ function toPixelDelta(e, target) {
   return e.deltaY;
 }
 
-function updateBookmarkBar(bar, pager) {
-  const state = pager.state;
+function updateBookmarkBar(bar, { mode, entry }) {
   for (const tab of bar.querySelectorAll('.bookmark-tab')) {
     tab.classList.remove('active');
+    tab.removeAttribute('aria-current');
   }
   let activeTab = null;
-  if (state.mode === 'toc') {
-    activeTab = bar.querySelector('.bookmark-toc');
-  } else {
-    const entry = pager.current();
-    if (entry) activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
-  }
+  if (mode === 'toc') activeTab = bar.querySelector('.bookmark-toc');
+  else activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
   if (activeTab) {
     activeTab.classList.add('active');
+    activeTab.setAttribute('aria-current', 'true');
     // Only when the bar is its own scroll container: keep the active tab in
     // view. Otherwise 'nearest' would chase the tab by scrolling the document
     // on every page flip.
@@ -328,7 +451,7 @@ function updateBookmarkBar(bar, pager) {
   }
 }
 
-function renderTOC(container, series, pager, orderedEntries) {
+function renderTOC(container, ctx, { entries }, href) {
   container.innerHTML = '';
 
   const hero = document.createElement('div');
@@ -338,14 +461,19 @@ function renderTOC(container, series, pager, orderedEntries) {
   const list = document.createElement('ol');
   list.className = 'toc-list';
 
-  for (const entry of orderedEntries) {
-    const view = presentEntry(entry, REPO_COORDS, series.slug);
+  for (const entry of entries) {
+    const view = ctx.present(entry);
     const li = document.createElement('li');
     li.className = 'toc-entry' + (view.statusDone ? ' done' : '');
     li.dataset.entryId = view.id;
+    li.dataset.medium = view.medium;
+    li.dataset.branch = view.branch;
+    if (view.imageSrc) li.dataset.cover = view.imageSrc;
+    if (entry.releaseDate) li.dataset.releaseDate = entry.releaseDate;
+    if (entry.loreDate) li.dataset.loreDate = entry.loreDate;
     li.innerHTML = `
       <div class="toc-entry-main">
-        <span class="toc-title">${esc(view.title)}</span>
+        <a class="toc-title" href="${esc(href(view.id))}">${esc(view.title)}</a>
         <span class="toc-reason">${esc(view.recommendedReason)}</span>
       </div>
       <div class="toc-entry-meta">
@@ -353,21 +481,19 @@ function renderTOC(container, series, pager, orderedEntries) {
         <span class="toc-status ${view.statusDone ? 'status-done' : 'status-pending'}">${esc(view.statusLabel)}</span>
       </div>
     `;
-    li.addEventListener('click', () => pager.jumpTo(view.id));
     list.appendChild(li);
   }
 
   container.appendChild(list);
 }
 
-function renderPage(container, pager, seriesSlug) {
-  const entry = pager.current();
-  if (!entry) return;
-
-  const view = presentEntry(entry, REPO_COORDS, seriesSlug);
+function renderPage(container, ctx, { entry, entries, index }, go) {
+  const view = ctx.present(entry);
 
   const page = document.createElement('article');
   page.className = 'entry-page';
+  page.dataset.medium = view.medium;
+  page.dataset.branch = view.branch;
 
   page.innerHTML = `
     <div class="entry-layout">
@@ -375,12 +501,14 @@ function renderPage(container, pager, seriesSlug) {
         ${view.imageSrc ? `<img src="${esc(view.imageSrc)}" alt="${esc(view.title)}" class="entry-cover-img" />` : ''}
       </div>
       <div class="entry-details">
-        <h2 class="entry-title">${esc(view.title)}</h2>
+        <h2 class="entry-title" tabindex="-1">${esc(view.title)}</h2>
         <div class="entry-badges">
           <span class="entry-medium badge">${esc(view.medium)}</span>
           <span class="entry-branch badge badge-${esc(view.branch)}">${esc(view.branch)}</span>
           <span class="entry-status badge ${view.statusDone ? 'status-done' : 'status-pending'}">${esc(view.statusLabel)}</span>
         </div>
+        <p class="entry-reason">${esc(view.recommendedReason)}</p>
+        ${view.releaseDateLabel ? `<p class="entry-release-date"><span class="entry-release-date-label">Released:</span> ${esc(view.releaseDateLabel)}</p>` : ''}
         ${view.loreDateLabel ? `<p class="entry-lore-date"><span class="entry-lore-date-label">Set in:</span> ${esc(view.loreDateLabel)}</p>` : ''}
         <p class="entry-summary">${esc(view.summary)}</p>
         <a class="edit-link" href="${esc(view.editUrl)}" target="_blank" rel="noopener">Edit on GitHub</a>
@@ -402,19 +530,21 @@ function renderPage(container, pager, seriesSlug) {
   const prevBtn = document.createElement('button');
   prevBtn.className = 'page-nav-btn prev';
   prevBtn.textContent = '← Previous';
-  prevBtn.disabled = pager.state.index === 0;
-  prevBtn.addEventListener('click', () => pager.prev());
+  prevBtn.disabled = index === 0;
+  labelNeighbour(prevBtn, 'Previous', entries[index - 1]);
+  prevBtn.addEventListener('click', () => go(entries[index - 1].id));
 
   const tocBtn = document.createElement('button');
   tocBtn.className = 'page-nav-btn toc';
   tocBtn.textContent = 'Contents';
-  tocBtn.addEventListener('click', () => pager.toTOC());
+  tocBtn.addEventListener('click', () => go(null));
 
   const nextBtn = document.createElement('button');
   nextBtn.className = 'page-nav-btn next';
   nextBtn.textContent = 'Next →';
-  nextBtn.disabled = pager.state.index === pager.entries.length - 1;
-  nextBtn.addEventListener('click', () => pager.next());
+  nextBtn.disabled = index === entries.length - 1;
+  labelNeighbour(nextBtn, 'Next', entries[index + 1]);
+  nextBtn.addEventListener('click', () => go(entries[index + 1].id));
 
   nav.appendChild(prevBtn);
   nav.appendChild(tocBtn);
@@ -425,3 +555,8 @@ function renderPage(container, pager, seriesSlug) {
   container.appendChild(nav);
 }
 
+function labelNeighbour(btn, direction, entry) {
+  if (!entry) return;
+  btn.dataset.title = entry.title;
+  btn.setAttribute('aria-label', `${direction}: ${entry.title}`);
+}

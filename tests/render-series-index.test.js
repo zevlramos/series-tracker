@@ -42,4 +42,10 @@ describe('renderSeriesIndex', () => {
     const themeJsIdx = html.indexOf('src="theme.js"');
     assert.ok(themeJsIdx > bootstrapIdx, 'theme.js should load after the shell bootstrap');
   });
+
+  it('hands view.js to the shell only when hasViewJs is true', () => {
+    assert.ok(!renderSeriesIndex('Test').includes('view.js'));
+    const html = renderSeriesIndex('Test', { hasViewJs: true });
+    assert.ok(html.includes("initShell(document.getElementById('app'), '.', { loadView: () => import('./view.js') });"));
+  });
 });

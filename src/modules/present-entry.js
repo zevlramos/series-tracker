@@ -14,6 +14,7 @@ export function presentEntry(entry, repoCoords, seriesSlug) {
     imageSrc: resolveImage(entry),
     statusLabel: verbFor(entry.medium, entry.status),
     statusDone: Boolean(entry.status),
+    releaseDateLabel: formatLoreDate(entry.releaseDate),
     loreDateLabel: formatLoreDate(entry.loreDate),
     editUrl: buildEditUrl(repoCoords, seriesSlug),
   };

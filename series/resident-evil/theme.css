@@ -315,17 +315,15 @@ body {
   opacity: 0.5;
 }
 
-.toc-entry-main {
-  position: relative;
-}
-
 .toc-title {
   color: #3d3220;
   font-weight: normal;
 }
 
 .toc-reason {
-  display: none;
+  font-size: 0.8rem;
+  color: #6b5a3e;
+  opacity: 1;
 }
 
 .toc-medium {

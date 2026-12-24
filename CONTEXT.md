@@ -31,7 +31,11 @@ Whether an Entry has been consumed — **binary**: done or not done (no in-progr
 _Avoid_: Consumed, Experienced (as field names — these describe the concept, not the field).
 
 **Shell**:
-The single shared static front-end that renders every Series from its data and theme. A Series never has its own app code; it plugs into the Shell. See [[0001-shared-shell-with-overrides]].
+The single shared static front-end that renders every Series from its data and theme. It always owns data, links, history, keys, and focus; a Series may draw its own page through a **View**. See [[0001-shared-shell-with-overrides]], [[0019-series-views-over-a-shared-core]].
+
+**View** (`view.js`):
+The optional per-Series module that draws the whole page from the state the Shell hands it, replacing the standard Paged layout for a franchise whose structure is its own. It draws; it never fetches data or touches the URL. See [[0019-series-views-over-a-shared-core]].
+_Avoid_: using "view" for an ordering (that's a **Lens**).
 
 **Theme**:
 The per-Series look, in three layers. **`theme.json`** holds the **Layout Mode** selector plus the machine-derivable **Visual tokens** (palette, fonts, hero image, background). An optional per-series **`theme.css`** carries the **Experiential surface** that tokens can't express, and an optional **`theme.js`** carries the **Experiential behavior** that CSS can't express. A Series is valid with tokens alone; it just looks generic. See [[0001-shared-shell-with-overrides]], [[0017-per-series-theme-js-progressive-enhancement]].
