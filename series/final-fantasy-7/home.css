@@ -1,0 +1,277 @@
+/* Final Fantasy 7 on the home page: the 1997 menu windows from theme.css, with
+   a field-screen backdrop on top. Everything is scoped to this Series' panel. */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=VT323&display=swap');
+
+[data-series='final-fantasy-7'] {
+  --window: linear-gradient(180deg, #2c3ea0 0%, #16226e 42%, #060b33 100%);
+  --bevel:
+    inset 0 0 0 1px #05070f, inset 0 0 0 3px #f0f0f6,
+    inset 0 0 0 5px #9a9cb2, inset 0 0 0 6px #3a3c55;
+  --label: #7fe3e8;
+  background: #000008;
+  color: #f2f4ff;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-shadow: 1px 1px 0 #000;
+  /* The gloved hand, pointing with its fingertip */
+  cursor: url('hand.svg') 32 10, auto;
+}
+
+[data-series='final-fantasy-7'] :is(a, button) {
+  cursor: inherit;
+}
+
+[data-series='final-fantasy-7'] .panel-body {
+  gap: 8px;
+}
+
+[data-series='final-fantasy-7'] .panel-progress,
+[data-series='final-fantasy-7'] .panel-detail,
+[data-series='final-fantasy-7'] .panel-upcoming {
+  padding: 1.1rem 1.35rem;
+  background: var(--window);
+  border-radius: 8px;
+  box-shadow: var(--bevel);
+}
+
+/* A field screen: the backdrop is wider than its frame, and home.js pans it */
+[data-series='final-fantasy-7'] .panel-art {
+  display: block;
+  grid-area: 1 / 1;
+  position: relative;
+  height: clamp(13rem, 21vw, 18rem);
+  border-radius: 8px;
+}
+
+[data-series='final-fantasy-7'] .art-scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  min-width: 112%;
+  aspect-ratio: 960 / 400;
+  background: url('home-art.svg') center / cover;
+  transform: translateX(calc(-50% + var(--pan, 0px)));
+}
+
+/* The name sits over the scene the way a location window does */
+[data-series='final-fantasy-7'] .panel-name {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  z-index: 1;
+  margin: 0 0 0.75rem 0.75rem;
+  padding: 0.75rem 1.35rem 0.65rem;
+  background: var(--window);
+  border-radius: 8px;
+  box-shadow: var(--bevel);
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+[data-series='final-fantasy-7'] .progress-count strong {
+  font-weight: 400;
+  font-size: 2rem;
+}
+
+/* One gauge, split into a segment per Entry */
+[data-series='final-fantasy-7'] .marks {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  background: #05070f;
+  border: 1px solid #9a9cb2;
+  border-radius: 3px;
+}
+
+[data-series='final-fantasy-7'] .marks li {
+  flex: 1;
+}
+
+[data-series='final-fantasy-7'] .mark {
+  width: 100%;
+  height: 1.1rem;
+  border: 0;
+  background: #29346f;
+}
+
+[data-series='final-fantasy-7'] .mark.done {
+  background: linear-gradient(#d6ffe6, #3ddc84 45%, #14864a);
+}
+
+[data-series='final-fantasy-7'] .mark.next {
+  outline: 0;
+  background: #ffe45c;
+}
+
+[data-series='final-fantasy-7'] .mark:is(:hover, .selected) {
+  background: #fff;
+}
+
+/* Media are colored like materia */
+[data-series='final-fantasy-7'] [data-medium] { --orb: #b7bdd6; }
+[data-series='final-fantasy-7'] [data-medium='game'] { --orb: #2fd873; }
+[data-series='final-fantasy-7'] [data-medium='novel'] { --orb: #4aa3ff; }
+[data-series='final-fantasy-7'] [data-medium='film'] { --orb: #ff4b4b; }
+[data-series='final-fantasy-7'] [data-medium='video'] { --orb: #ffd23e; }
+[data-series='final-fantasy-7'] [data-medium='audio'] { --orb: #c77bff; }
+
+[data-series='final-fantasy-7'] .medium dt::before,
+[data-series='final-fantasy-7'] .upcoming-medium::before,
+[data-series='final-fantasy-7'] .detail-facts span:nth-child(2)::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0 9%, var(--orb) 38%, #06102a 115%);
+}
+
+[data-series='final-fantasy-7'] .medium dt,
+[data-series='final-fantasy-7'] .detail-facts,
+[data-series='final-fantasy-7'] .panel-upcoming h3,
+[data-series='final-fantasy-7'] .upcoming-medium {
+  color: var(--label);
+}
+
+[data-series='final-fantasy-7'] .detail-label {
+  color: #ffe45c;
+}
+
+[data-series='final-fantasy-7'] .detail-title {
+  font-size: 1.7rem;
+  line-height: 1.05;
+}
+
+[data-series='final-fantasy-7'] .cover-img,
+[data-series='final-fantasy-7'] .cover-blank {
+  border: 2px solid #9a9cb2;
+  border-radius: 4px;
+}
+
+[data-series='final-fantasy-7'] .cover-blank {
+  background: linear-gradient(180deg, #0d1547, #060b33);
+}
+
+[data-series='final-fantasy-7'] .cover-blank-title {
+  font-size: 1.2rem;
+  line-height: 1.05;
+}
+
+[data-series='final-fantasy-7'] .cover-blank-medium {
+  font-size: 1.05rem;
+  color: var(--label);
+}
+
+[data-series='final-fantasy-7'] .upcoming {
+  padding: 0.2rem 0;
+}
+
+[data-series='final-fantasy-7'] .panel-link {
+  position: relative;
+  padding: 0.8rem 1.4rem 0.8rem 3.5rem;
+  background: var(--window);
+  border-radius: 8px;
+  box-shadow: var(--bevel);
+  color: #fff;
+}
+
+[data-series='final-fantasy-7'] .panel-link::before {
+  content: '';
+  position: absolute;
+  left: 0.9rem;
+  top: calc(50% - 0.8rem);
+  width: 2.1rem;
+  height: 1.6rem;
+  background: url('hand.svg') center / contain no-repeat;
+}
+
+[data-series='final-fantasy-7'] .panel-link:hover {
+  color: #ffe45c;
+}
+
+[data-series='final-fantasy-7'] .upcoming:is(:hover, .selected) {
+  color: #ffe45c;
+}
+
+@media (max-width: 30rem) {
+  [data-series='final-fantasy-7'] :is(.panel-progress, .panel-detail, .panel-upcoming) {
+    padding: 0.9rem 1rem;
+  }
+
+  [data-series='final-fantasy-7'] .detail-title {
+    font-size: 1.5rem;
+  }
+
+  [data-series='final-fantasy-7'] .detail-reason {
+    font-size: 1.15rem;
+  }
+}
+
+/* Layers added by home.js ------------------------------------------------ */
+
+.ff-mako {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Into battle: copies of the screen spin up and smear into white */
+.ff-swirl {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.ff-swirl > * {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  animation: ff-swirl 0.85s cubic-bezier(0.55, 0, 0.9, 0.5) both;
+}
+
+.ff-swirl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: ff-white 0.85s both;
+}
+
+/* The copies must not replay the entrance animations */
+.ff-swirl .panel :is(*, *::before, *::after) {
+  animation: none !important;
+}
+
+@keyframes ff-swirl { to { transform: rotate(210deg) scale(4.5); filter: blur(7px) brightness(1.7); } }
+@keyframes ff-white { 0%, 55% { opacity: 0; } 85% { opacity: 1; background: #fff; } to { opacity: 1; background: #000; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Windows open outward from their center, one after another */
+  [data-series='final-fantasy-7'] :is(.panel-name, .panel-progress, .panel-detail, .panel-upcoming, .panel-link) {
+    animation: ff-open 0.24s linear backwards;
+  }
+  [data-series='final-fantasy-7'] .panel-name { animation-delay: 0.15s; }
+  [data-series='final-fantasy-7'] .panel-progress { animation-delay: 0.3s; }
+  [data-series='final-fantasy-7'] .panel-detail { animation-delay: 0.42s; }
+  [data-series='final-fantasy-7'] .panel-upcoming { animation-delay: 0.54s; }
+  [data-series='final-fantasy-7'] .panel-link { animation-delay: 0.66s; }
+
+  [data-series='final-fantasy-7'] .mark.done { animation: ff-fill 0.12s calc(0.6s + var(--i) * 40ms) backwards; }
+  [data-series='final-fantasy-7'] .mark.next:not(:hover) { animation: ff-ready 1.1s infinite; }
+  [data-series='final-fantasy-7'] .panel-link:is(:hover, :focus-visible)::before { animation: ff-nudge 0.5s infinite; }
+
+  @keyframes ff-open { from { clip-path: inset(49% 49% round 8px); } to { clip-path: inset(0 round 8px); } }
+  @keyframes ff-fill { from { background: #29346f; } }
+  @keyframes ff-ready { 50% { background: #a8902a; } }
+  @keyframes ff-nudge { 50% { transform: translateX(5px); } }
+}

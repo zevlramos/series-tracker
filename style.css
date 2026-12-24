@@ -290,46 +290,297 @@ html.frame-pinned .viewport {
 }
 
 /* Landing page */
+#app.landing {
+  max-width: none;
+  min-height: 100vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-header {
+  background: #0d0c0c;
+  padding: 0.8rem clamp(1rem, 3vw, 2rem);
+}
+
 .landing-header h1 {
-  font-family: var(--font-heading);
-  font-size: 2.5rem;
-  text-align: center;
-  margin-bottom: 2rem;
-  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #cfcac4;
 }
 
 .landing-empty {
   text-align: center;
+  padding: 4rem 1rem;
   opacity: 0.6;
 }
 
-.landing-grid {
+/* Each Series fills its own column edge to edge. A Series' home.css dresses
+   the panel; everything here is the undressed version, driven by tokens. */
+.landing-panels {
+  flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: 1fr;
 }
 
-.landing-card {
+@media (min-width: 76rem) {
+  .landing-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.45;
+}
+
+.panel-body {
+  position: relative;
+  max-width: 38rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.panel-body > * {
+  min-width: 0;
+}
+
+.panel-art {
+  display: none;
+  overflow: hidden;
+}
+
+.panel button {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-shadow: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.panel :is(button, a):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Hold entrance animations until the panel is on screen */
+.panel:not(.seen),
+.panel:not(.seen) *,
+.panel:not(.seen) *::before,
+.panel:not(.seen) *::after {
+  animation-play-state: paused !important;
+}
+
+.panel-name {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--accent);
+  text-wrap: balance;
+}
+
+.panel .marks {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0.6rem 0 0.8rem;
+  touch-action: pan-y;
+}
+
+.panel .mark {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--accent);
+}
+
+.panel .mark.done {
+  background: var(--accent);
+}
+
+.panel .mark.next {
+  outline: 2px solid var(--text);
+}
+
+.panel .mark.selected {
+  background: var(--text);
+}
+
+.media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+}
+
+.medium {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.medium dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fixed heights here: the text changes while the pointer is over the list
+   below, and that list must not move out from under it. */
+.panel-detail {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.detail-text {
+  height: 12rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.all-done {
+  grid-column: 1 / -1;
+}
+
+.detail-label,
+.panel-upcoming h3 {
+  font: inherit;
+}
+
+.detail-title,
+.detail-reason {
+  flex-shrink: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.detail-reason {
+  -webkit-line-clamp: 4;
+}
+
+.detail-title {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  margin: 0.15rem 0 0.35rem;
+  text-wrap: balance;
+}
+
+.detail-title a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Covers come as box art, posters, squares and wide store banners, so the
+   slot is fixed and the image keeps its own shape inside it. */
+.cover {
+  height: 11rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+}
+
+.cover-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.cover-blank {
+  width: 7.75rem;
+  height: 100%;
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
   background: var(--surface);
-  border-radius: 0.5rem;
+  border: 1px solid var(--accent);
+}
+
+.cover-blank-title {
+  font-size: 0.9rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.cover-blank-medium {
+  font-size: 0.8rem;
+}
+
+.panel-upcoming ol {
+  list-style: none;
+}
+
+.panel .upcoming {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+.panel-link {
+  justify-self: start;
+  padding: 0.7rem 1.2rem;
+  background: var(--accent);
+  color: var(--bg);
   text-decoration: none;
-  color: var(--text);
-  transition: background 0.15s, transform 0.15s;
 }
 
-.landing-card:hover {
-  background: #2a2a2a;
-  transform: translateY(-2px);
-}
+@media (max-width: 30rem) {
+  .detail-text {
+    height: auto;
+    min-height: 11rem;
+  }
 
-.landing-card-name {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 600;
+  .detail-title,
+  .detail-reason {
+    -webkit-line-clamp: none;
+  }
+
+  .panel-detail {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .cover {
+    height: 9rem;
+  }
+
+  .cover-blank {
+    width: 100%;
+    padding: 0.6rem;
+  }
+
+  .cover-blank-title {
+    font-size: 0.8rem;
+  }
 }
 
 /* Sort bar — sticks just below the sticky header (the shell publishes

@@ -1,38 +1,301 @@
+import { parseSeries } from './modules/parse-series.js';
+import { resolveImage } from './modules/resolve-image.js';
+import { summarizeProgress } from './modules/series-progress.js';
+import { verbFor } from './modules/status.js';
+import { themeToCssVars } from './modules/theme-mapper.js';
 import { esc } from './modules/escape.js';
 
+// [one, many]
+const MEDIUM_LABELS = {
+  game: ['Game', 'Games'],
+  novel: ['Novel', 'Novels'],
+  comic: ['Comic', 'Comics'],
+  film: ['Film', 'Films'],
+  show: ['Show', 'Shows'],
+  stagePlay: ['Stage play', 'Stage plays'],
+  podcast: ['Podcast', 'Podcasts'],
+  audio: ['Audio', 'Audio'],
+  video: ['Video', 'Videos'],
+};
+
+// A slow font host must not hold the page back.
+const SKIN_TIMEOUT_MS = 1500;
+// Sweeping across the marks should not request every cover on the way.
+const COVER_DELAY_MS = 120;
+
 export async function initLanding(root) {
+  root.classList.add('landing');
   root.innerHTML = '<p class="loading">Loading…</p>';
 
   try {
-    const res = await fetch('series.json');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const seriesList = await res.json();
+    const seriesList = JSON.parse(await fetchText('series.json'));
+    const panels = await Promise.all(seriesList.map(buildPanel));
 
-    root.innerHTML = '';
+    root.innerHTML = '<header class="landing-header"><h1>Series Tracker</h1></header>';
 
-    const header = document.createElement('header');
-    header.className = 'landing-header';
-    header.innerHTML = '<h1>Series Tracker</h1>';
-    root.appendChild(header);
-
-    if (seriesList.length === 0) {
-      root.innerHTML += '<p class="landing-empty">No series registered yet.</p>';
+    if (panels.length === 0) {
+      root.insertAdjacentHTML('beforeend', '<p class="landing-empty">No series registered yet.</p>');
       return;
     }
 
-    const grid = document.createElement('div');
-    grid.className = 'landing-grid';
-
-    for (const s of seriesList) {
-      const card = document.createElement('a');
-      card.className = 'landing-card';
-      card.href = `series/${s.slug}/`;
-      card.innerHTML = `<span class="landing-card-name">${esc(s.name)}</span>`;
-      grid.appendChild(card);
-    }
-
-    root.appendChild(grid);
+    const main = document.createElement('main');
+    main.className = 'landing-panels';
+    main.append(...panels);
+    root.appendChild(main);
+    panels.forEach(startPanel);
   } catch (err) {
-    root.innerHTML = `<div class="error"><h2>Failed to load series list</h2><p>${esc(err.message)}</p></div>`;
+    root.innerHTML = `<div class="error"><h2>Failed to load series index</h2><p>${esc(err.message)}</p></div>`;
   }
+}
+
+async function fetchText(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+
+// One failing Series only loses its own details; its panel still links through.
+async function buildPanel({ slug, name }) {
+  const base = `series/${encodeURIComponent(slug)}`;
+  const [summary, theme] = await Promise.all([
+    loadSummary(base).catch((err) => {
+      console.warn(`Could not load ${slug}:`, err.message);
+      return null;
+    }),
+    fetchText(`${base}/theme.json`).then(JSON.parse).catch(() => null),
+    loadSkin(`${base}/home.css`),
+  ]);
+
+  const panel = document.createElement('section');
+  panel.className = 'panel';
+  panel.dataset.series = slug;
+  panel.setAttribute('aria-label', name);
+  for (const [prop, value] of Object.entries(theme ? themeToCssVars(theme) : {})) {
+    panel.style.setProperty(prop, value);
+  }
+
+  panel.innerHTML = `
+    <div class="panel-body">
+      <div class="panel-art" aria-hidden="true"><div class="art-scene"></div></div>
+      <h2 class="panel-name">${esc(name)}</h2>
+      ${summary
+        ? progressHtml(summary) + detailHtml(summary) + upcomingHtml(summary)
+        : '<p class="panel-error">Progress could not be loaded.</p>'}
+      <a class="panel-link" href="${esc(base)}/">Open ${esc(name)}</a>
+    </div>
+  `;
+
+  if (summary) connectEntries(panel, summary);
+  return panel;
+}
+
+// Entrance animations wait for the panel to be on screen: on a phone the
+// second Series starts well below the fold.
+function startPanel(panel) {
+  new IntersectionObserver(([hit], observer) => {
+    if (!hit.isIntersecting) return;
+    panel.classList.add('seen');
+    observer.disconnect();
+  }, { threshold: 0.05 }).observe(panel);
+
+  // home.js is optional and only ever decorates (the ADR-0017 contract).
+  import(`../series/${encodeURIComponent(panel.dataset.series)}/home.js`)
+    .then(({ enhance }) => enhance(panel))
+    .catch((err) => console.info(`No home.js for ${panel.dataset.series}:`, err.message));
+}
+
+// Every mark and upcoming row stands for an Entry. Pointing at one, or moving
+// to it with the keyboard, shows that Entry in the detail area; moving away
+// goes back to what is next. A click or tap keeps the Entry there.
+function connectEntries(panel, { ordered, next }) {
+  const byId = new Map(ordered.map(e => [e.id, e]));
+  const marks = [...panel.querySelectorAll('.mark')];
+  const resting = next ?? ordered.at(-1);
+  let shown = null;
+  let pinned = null;
+
+  function show(entry) {
+    if (entry === shown) return;
+    const first = shown === null;
+    shown = entry;
+    for (const el of panel.querySelectorAll('[data-entry]')) {
+      el.classList.toggle('selected', el.dataset.entry === entry.id && entry !== resting);
+    }
+    fillDetail(panel, entry, entry === next);
+    if (!first) panel.dispatchEvent(new CustomEvent('panel:select', { detail: { entry } }));
+  }
+
+  const rest = () => show(pinned ?? resting);
+  const entryAt = (target) => byId.get(target?.closest?.('[data-entry]')?.dataset.entry);
+
+  panel.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const entry = entryAt(e.target);
+    if (entry) show(entry);
+    else rest();
+  });
+  panel.addEventListener('pointerleave', rest);
+  panel.addEventListener('focusin', (e) => {
+    const entry = entryAt(e.target);
+    if (entry && e.target.matches(':focus-visible')) show(entry);
+  });
+  panel.addEventListener('focusout', rest);
+  panel.addEventListener('click', (e) => {
+    const entry = entryAt(e.target);
+    if (entry) pinned = entry === pinned ? null : entry;
+    if (entry) show(entry);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    // The detail area holds the link to the pinned Entry, so using it keeps the pin.
+    if (panel.contains(e.target) && e.target.closest('[data-entry], .panel-detail')) return;
+    pinned = null;
+    if (e.pointerType === 'touch') rest();
+  });
+
+  // A finger covers several marks, so let it slide along them.
+  const strip = panel.querySelector('.marks');
+  strip.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const entry = entryAt(document.elementFromPoint(e.clientX, e.clientY));
+    if (!entry) return;
+    pinned = entry;
+    show(entry);
+  });
+
+  // One tab stop for the strip, arrow keys inside it.
+  strip.addEventListener('keydown', (e) => {
+    const from = marks.indexOf(document.activeElement);
+    const to = { ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: marks.length - 1 }[e.key];
+    if (from === -1 || !marks[to]) return;
+    e.preventDefault();
+    marks[from].tabIndex = -1;
+    marks[to].tabIndex = 0;
+    marks[to].focus();
+  });
+
+  show(resting);
+}
+
+async function loadSummary(base) {
+  const result = parseSeries(await fetchText(`${base}/data.json`));
+  if (!result.ok) throw new Error(result.error);
+  return summarizeProgress(result.series.entries);
+}
+
+// home.css is optional: without it the panel uses the Series' tokens alone.
+function loadSkin(href) {
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = link.onerror = resolve;
+    setTimeout(resolve, SKIN_TIMEOUT_MS);
+    document.head.appendChild(link);
+  });
+}
+
+function mediumLabel(medium, count = 1) {
+  const labels = MEDIUM_LABELS[medium] ?? [medium, medium];
+  return labels[count === 1 ? 0 : 1];
+}
+
+function progressHtml({ ordered, done, total, media, next }) {
+  const tabStop = next ?? ordered[0];
+  const marks = ordered.map((e, i) => {
+    const state = e.status ? ' done' : e === next ? ' next' : '';
+    const label = `${e.recommendedOrder}. ${e.title}, ${verbFor(e.medium, e.status)}`;
+    return `<li><button type="button" class="mark${state}" style="--i:${i}" data-entry="${esc(e.id)}"
+      aria-label="${esc(label)}" tabindex="${e === tabStop ? 0 : -1}"></button></li>`;
+  }).join('');
+
+  const counts = media.map(m => `
+    <div class="medium${m.done ? '' : ' none'}" data-medium="${esc(m.medium)}">
+      <dt>${esc(mediumLabel(m.medium, m.total))}</dt>
+      <dd>${m.done}/${m.total}</dd>
+    </div>`).join('');
+
+  return `
+    <div class="panel-progress">
+      <p class="progress-count"><strong>${done}</strong> of ${total} finished</p>
+      <ol class="marks" aria-label="Every entry, in recommended order">${marks}</ol>
+      <dl class="media">${counts}</dl>
+    </div>`;
+}
+
+function detailHtml({ next, total }) {
+  return `
+    <div class="panel-detail">
+      <div class="cover"></div>
+      <div class="detail-text">
+        <h3 class="detail-label"></h3>
+        <p class="detail-title"><a></a></p>
+        <p class="detail-facts"></p>
+        <p class="detail-reason"></p>
+      </div>
+      ${next ? '' : `<p class="all-done">All ${total} finished</p>`}
+    </div>`;
+}
+
+function fillDetail(panel, entry, isNext) {
+  const started = panel.querySelector('.mark.done') !== null;
+  const label = isNext ? (started ? 'Next up' : 'Start here') : verbFor(entry.medium, entry.status);
+
+  const year = entry.releaseDate?.slice(0, 4);
+  // Many titles already end in their year; don't print it twice.
+  const facts = [`No. ${entry.recommendedOrder}`, mediumLabel(entry.medium)];
+  if (year && !entry.title.includes(year)) facts.push(year);
+
+  const detail = panel.querySelector('.panel-detail');
+  detail.dataset.medium = entry.medium;
+  detail.classList.toggle('is-next', isNext);
+  detail.querySelector('.detail-label').textContent = label;
+  const link = detail.querySelector('.detail-title a');
+  link.textContent = entry.title;
+  link.href = `series/${encodeURIComponent(panel.dataset.series)}/#${encodeURIComponent(entry.id)}`;
+  detail.querySelector('.detail-facts').innerHTML = facts.map(f => `<span>${esc(f)}</span>`).join('');
+  detail.querySelector('.detail-reason').textContent = entry.recommendedReason;
+  showCover(panel, detail.querySelector('.cover'), entry);
+}
+
+function upcomingHtml({ upcoming }) {
+  if (upcoming.length === 0) return '';
+  const rows = upcoming.map(e => `
+    <li>
+      <button type="button" class="upcoming" data-entry="${esc(e.id)}" data-medium="${esc(e.medium)}">
+        <span class="upcoming-number">${e.recommendedOrder}</span>
+        <span class="upcoming-title">${esc(e.title)}</span>
+        <span class="upcoming-medium">${esc(mediumLabel(e.medium))}</span>
+      </button>
+    </li>`).join('');
+  return `
+    <div class="panel-upcoming">
+      <h3>After that</h3>
+      <ol>${rows}</ol>
+    </div>`;
+}
+
+// The blank cover goes in first, so a missing, broken or slow image needs no
+// handling: the real one only replaces it after it has loaded.
+function showCover(panel, container, entry) {
+  clearTimeout(container.pending);
+  container.innerHTML = `
+    <div class="cover-blank">
+      <span class="cover-blank-title">${esc(entry.title)}</span>
+      <span class="cover-blank-medium">${esc(mediumLabel(entry.medium))}</span>
+    </div>`;
+  const blank = container.firstElementChild;
+
+  const src = resolveImage(entry);
+  if (!src) return;
+  container.pending = setTimeout(() => {
+    const img = new Image();
+    img.className = 'cover-img';
+    img.alt = '';
+    // Some cover hosts refuse images requested from other sites.
+    img.referrerPolicy = 'no-referrer';
+    // `blank` is gone if another Entry was picked while this one loaded.
+    img.onload = () => blank.isConnected && blank.replaceWith(img);
+    // A local `image` path is relative to the Series directory.
+    img.src = new URL(src, new URL(`series/${panel.dataset.series}/`, document.baseURI));
+  }, COVER_DELAY_MS);
 }
