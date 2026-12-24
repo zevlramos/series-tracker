@@ -5,15 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cleanPitches, shipPitch, syncPitches } from '../pipeline/theme-pitches.js';
 
-const THEME = JSON.stringify({
-  layoutMode: 'paged',
-  tokens: {
-    palette: { bg: null, surface: null, text: null, accent: null },
-    fonts: { heading: null, body: null },
-    heroImage: null,
-    background: null
-  }
-});
+const THEME = readFileSync(new URL('../series/resident-evil/theme.json', import.meta.url), 'utf8');
 
 let root;
 const write = (path, text) => writeFileSync(join(root, path), text);
