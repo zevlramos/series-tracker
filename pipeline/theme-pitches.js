@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { esc } from '../src/modules/escape.js';
 import { OPTIONAL_LAYERS, detectThemeLayers } from './detect-theme-layers.js';
 import { renderSeriesIndex } from './render-series-index.js';
+import { validateTheme } from './validate-theme.js';
 
 // Written by sync, or only meaningful while pitching.
 const SCAFFOLD = ['data.json', 'index.html', 'pitch.json'];
@@ -41,6 +42,10 @@ export function syncPitches(root, slug) {
 export function shipPitch(root, slug, key) {
   const winner = listPitches(root, slug).find(p => p.key === key);
   if (!winner) throw new Error(`No pitch "${key}" for ${slug}`);
+  // Checked before anything is deleted: the live theme may not be committed.
+  const themePath = resolve(winner.path, 'theme.json');
+  const theme = existsSync(themePath) ? validateTheme(readJson(themePath)) : { ok: false, error: 'no theme.json' };
+  if (!theme.ok) throw new Error(`Pitch "${key}" is not ready to ship: ${theme.error}`);
   const target = resolve(root, slug);
   for (const file of ['theme.json', ...OPTIONAL_LAYERS]) rmSync(resolve(target, file), { force: true });
   for (const file of readdirSync(winner.path)) {

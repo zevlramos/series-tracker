@@ -5,6 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cleanPitches, shipPitch, syncPitches } from '../pipeline/theme-pitches.js';
 
+const THEME = JSON.stringify({
+  layoutMode: 'paged',
+  tokens: {
+    palette: { bg: null, surface: null, text: null, accent: null },
+    fonts: { heading: null, body: null },
+    heroImage: null,
+    background: null
+  }
+});
+
 let root;
 const write = (path, text) => writeFileSync(join(root, path), text);
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -18,6 +28,7 @@ beforeEach(() => {
   write('zelda/theme-brief.md', 'brief');
   write('zelda-pitch-a/pitch.json', '{"name":"Map <1>"}');
   write('zelda-pitch-b/pitch.json', '{"name":"Ocarina"}');
+  write('zelda-pitch-b/theme.json', THEME);
   write('zelda-pitch-b/view.js', 'view');
   write('zelda-pitch-b/theme.css', 'new');
   write('zelda-pitch-b/art/note.svg', 'svg');
@@ -39,7 +50,7 @@ describe('theme pitches', () => {
     shipPitch(root, 'zelda', 'b');
     assert.deepEqual(readdirSync(root).sort(), ['zelda', 'zelda-2']);
     assert.deepEqual(readdirSync(join(root, 'zelda')).sort(),
-      ['art', 'data.json', 'index.html', 'theme-brief.md', 'theme.css', 'view.js']);
+      ['art', 'data.json', 'index.html', 'theme-brief.md', 'theme.css', 'theme.json', 'view.js']);
     assert.equal(read('zelda/theme.css'), 'new');
     assert.doesNotMatch(read('zelda/index.html'), /pitch|theme\.js/);
   });
@@ -48,6 +59,14 @@ describe('theme pitches', () => {
     assert.throws(() => shipPitch(root, 'zelda', 'z'), /No pitch "z"/);
     assert.equal(read('zelda/theme.css'), 'old');
     assert.ok(existsSync(join(root, 'zelda-pitch-a')));
+  });
+
+  it('changes nothing when the winner has no valid theme.json', () => {
+    assert.throws(() => shipPitch(root, 'zelda', 'a'), /not ready to ship: no theme\.json/);
+    write('zelda-pitch-a/theme.json', '{}');
+    assert.throws(() => shipPitch(root, 'zelda', 'a'), /not ready to ship: Invalid layoutMode/);
+    assert.equal(read('zelda/theme.css'), 'old');
+    assert.ok(existsSync(join(root, 'zelda-pitch-b')));
   });
 
   it('cleans up pitches and leaves the Series alone', () => {
