@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLoreDate, compareLoreDate, formatLoreDate } from '../src/modules/lore-date.js';
+import { parseLoreDate, compareLoreDate, formatLoreDate, joinLoreDate } from '../src/modules/lore-date.js';
 
 describe('parseLoreDate', () => {
   describe('valid precisions', () => {
@@ -179,4 +179,22 @@ describe('formatLoreDate', () => {
       });
     }
   });
+});
+
+describe('joinLoreDate', () => {
+  const cases = [
+    [['1998', '', ''], '1998'],
+    [['0007', '12', ''], '0007-12'],
+    [['1998', '9', '8'], '1998-09-08'],
+    [['1998', '', '8'], '1998'],        // a day needs a month
+    [['7', '12', ''], null],            // years are written in full
+    [['', '9', ''], null],
+    [['1998', '2', '30'], null],
+    [['1998', '9', 'x'], null],
+  ];
+  for (const [parts, expected] of cases) {
+    it(`${JSON.stringify(parts)} → ${JSON.stringify(expected)}`, () => {
+      assert.equal(joinLoreDate(...parts), expected);
+    });
+  }
 });

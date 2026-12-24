@@ -27,6 +27,9 @@ export function diffSeries(existingEntries, alignment) {
       if (!(field in freshEntry)) continue;
       const oldVal = existing[field];
       const newVal = freshEntry[field];
+      // Research missing a value is not a correction, so it never proposes erasing one.
+      if (oldVal != null && newVal == null) continue;
+      if (field === 'loreDate' && isCoarser(oldVal, newVal)) continue;
       if (!fieldEqual(oldVal, newVal)) {
         fields[field] = { old: oldVal, new: newVal };
       }
@@ -44,6 +47,11 @@ export function diffSeries(existingEntries, alignment) {
     changed,
     unchanged
   };
+}
+
+// True when newVal agrees with oldVal but says less: "1998" against "1998-09".
+function isCoarser(oldVal, newVal) {
+  return oldVal != null && oldVal.startsWith(`${newVal}-`);
 }
 
 function fieldEqual(a, b) {

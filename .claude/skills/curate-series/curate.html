@@ -26,6 +26,8 @@
   #status.err { color:#e08a7a; }
   main { padding:18px 16px 90px; max-width:1040px; margin:0 auto; }
   .hint { color:#8a7f75; font-size:12px; margin:0 0 14px; }
+  #override { max-width:1040px; margin:-60px auto 0; padding:14px 16px 40px; color:#a89c90; font-size:13px; }
+  #override p { margin:0; border-top:1px solid #3a322b; padding-top:12px; }
 
   /* merge badges (new / preserved / changed) */
   .mb { font-size:9px; padding:2px 6px; border-radius:9px; text-transform:uppercase; letter-spacing:.05em; border:1px solid; }
@@ -158,6 +160,8 @@
   .lore input, .lore select { background:transparent; border:none; color:#d8cfc4; font:inherit; font-variant-numeric:tabular-nums; }
   .lore input.yr { width:46px; } .lore input.dy { width:30px; } .lore select { color:#c4bbb0; }
   .lore-fmt { color:#c98b54; font-size:12px; min-width:118px; display:inline-block; }
+  .lore-research { font-size:12px; color:#b3a89d; margin-top:3px; max-width:420px; }
+  .lore-research a { color:#c98b54; }
   .lore-fmt .unk { color:#6a605a; font-style:italic; }
   .drift-pill { display:inline-flex; gap:6px; align-items:center; font-size:11px; color:#e0b46a; background:#241c10; border:1px solid #7a5a2a; border-radius:8px; padding:2px 8px; }
   .drift-warn { color:#e08a7a; }
@@ -177,10 +181,14 @@
   <button id="publish" class="primary">Publish to site</button>
 </header>
 <main id="main"></main>
+<footer id="override"><p>
+  <b>Need a bulk edit, or a rule these controls can't express?</b> Stop editing here, wait until the top bar no longer says &ldquo;editing&hellip;&rdquo;, then ask Claude in chat<span id="overrideExample"></span>.
+  When Claude says the Draft is updated, <b>reload this page</b> before you touch anything else, or your next edit here overwrites Claude's.
+</p></footer>
 
 <script type="module">
 import { esc } from '/src/modules/escape.js';
-import { parseLoreDate, formatLoreDate, compareLoreDate } from '/src/modules/lore-date.js';
+import { parseLoreDate, formatLoreDate, joinLoreDate, compareLoreDate } from '/src/modules/lore-date.js';
 import { shapeLenses } from '/src/modules/order-lens.js';
 import { deriveVersionGroups } from '/src/modules/version-pairing.js';
 import { buildVersionCard, reduceCardKey, projectExclusions, readerOutcome, selectPublishEntries } from '/src/modules/version-card.js';
@@ -191,12 +199,13 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 // so deliberate out-of-universe-order recommendations don't trip the advisory.
 const LARGE_LORE_GAP_YEARS = 5;
 
+// askExample: something to ask Claude for when the phase's controls can't do it (ADR-0016).
 const PHASES = [
   { n:1, key:'include',  label:'Include' },
   { n:2, key:'branch',   label:'Branch' },
   { n:3, key:'consumed', label:'Consumed' },
-  { n:4, key:'order',    label:'Order' },
-  { n:5, key:'timeline', label:'Timeline' },
+  { n:4, key:'order',    label:'Order', askExample:'put the games and main films in story order, then everything else' },
+  { n:5, key:'timeline', label:'Timeline', askExample:'rank every undated side story right after the game it ties into' },
   { n:6, key:'summary',  label:'Summaries' },
 ];
 const LAST_CARD_PHASE = 3;   // phases 1-3 are Tinder cards; 4+ are list/table editors
@@ -753,11 +762,9 @@ function orderDrift() {
   return flags;
 }
 function loreControl(e) {
-  const p = parseLoreDate(e.loreDate);
-  const yr = p ? p.year : '';
-  const mo = p && p.month ? p.month : 0;
-  const dy = p && p.day ? p.day : '';
-  const opts = ['<option value="0">—</option>'].concat(MONTHS.map((n, i) => `<option value="${i+1}" ${mo===i+1?'selected':''}>${n}</option>`)).join('');
+  // Split the string rather than reading parsed numbers, so the year keeps its zeros (0007).
+  const [yr = '', mo = '', dy = ''] = parseLoreDate(e.loreDate) ? e.loreDate.split('-') : [];
+  const opts = ['<option value="">—</option>'].concat(MONTHS.map((n, i) => `<option value="${i+1}" ${+mo===i+1?'selected':''}>${n}</option>`)).join('');
   const fmt = formatLoreDate(e.loreDate);
   return `<span class="lore" data-id="${e.id}">
       <input class="yr" placeholder="YYYY" value="${yr}" inputmode="numeric">
@@ -765,7 +772,15 @@ function loreControl(e) {
       <input class="dy" placeholder="DD" value="${dy}" inputmode="numeric">
       <button class="tiny unkbtn" title="set unknown">unknown</button>
     </span>
-    <span class="lore-fmt">${fmt ? '&rarr; ' + esc(fmt) : '<span class="unk">unknown / order only</span>'}</span>`;
+    <span class="lore-fmt">${fmt ? '&rarr; ' + esc(fmt) : '<span class="unk">unknown / order only</span>'}</span>${loreResearch(e)}`;
+}
+// Where a researched date came from, or why it was left blank. Hidden once the maintainer
+// sets a different date, which the research no longer speaks for.
+function loreResearch(e) {
+  const r = e._loreDateResearch;
+  if (!r || r.loreDate !== e.loreDate || !(r.source || r.note)) return '';
+  const link = r.source ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>` : '';
+  return `<div class="lore-research">${[link, r.note && esc(r.note)].filter(Boolean).join(' &middot; ')}</div>`;
 }
 function wireLore(root) {
   root.querySelectorAll('.lore').forEach(c => {
@@ -773,12 +788,11 @@ function wireLore(root) {
     const yr = c.querySelector('.yr'), mo = c.querySelector('.mo'), dy = c.querySelector('.dy');
     const apply = () => {
       const y = yr.value.trim();
-      if (!/^\d{4}$/.test(y)) { e.loreDate = null; }                       // emit null, never '' or a number
-      else if (+mo.value) {
-        const mm = String(+mo.value).padStart(2, '0');
-        e.loreDate = /^\d{1,2}$/.test(dy.value.trim()) ? `${y}-${mm}-${String(+dy.value).padStart(2,'0')}` : `${y}-${mm}`;
-      } else { e.loreDate = y; }
-      if (e.loreDate != null && parseLoreDate(e.loreDate) === null) e.loreDate = null; // reject what the gate would reject
+      const next = y ? joinLoreDate(y, mo.value, dy.value.trim()) : null;
+      if (y && next === null) {   // invalid → revert, never erase the date already there
+        render(); setStatus('not a real date, so the old one was kept (write years in full: 0007)', true); return;
+      }
+      e.loreDate = next;
       stage(); render();
     };
     yr.onchange = apply; mo.onchange = apply; dy.onchange = apply;
@@ -912,6 +926,8 @@ function renderSummaries() {
 
 function render() {
   renderTabs();
+  const example = PHASES[phase - 1].askExample;
+  document.getElementById('overrideExample').textContent = example ? `, for example “${example}”` : '';
   if (phase <= LAST_CARD_PHASE) renderCardPhase();
   else if (phase === 4) renderOrder();
   else if (phase === 5) renderTimeline();

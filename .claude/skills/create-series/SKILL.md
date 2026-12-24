@@ -44,8 +44,20 @@ Merge all subagent results into a flat Entry list (you, the orchestrator — not
 1. Parse each subagent's JSON (strip code fences/prose first). Failed media → note them and tell the user; don't retry automatically.
 2. Mint ids with `deriveEntryId(title)` for every Entry.
 3. Seed a provisional `recommendedOrder` from **release order** — the create baseline: sort by `releaseDate` (undated Entries last) and number 1-based, via `computeReleaseOrder` from `src/modules/order-lens.js` so the seed matches the Order phase's release-floor lens exactly. Add a one-line `recommendedReason` per Entry. The maintainer refines both in the wizard's Order phase. (The mainline-first seed is retired — ADR-0013.)
-4. Set `status: false`, `image: null`, `loreDate: null`, `chronologicalOrder: null`, and `excluded: false` on each Entry.
+4. Set `status: false`, `image: null`, `chronologicalOrder: null`, and `excluded: false` on each Entry.
 5. Carry each Entry's researched `versionGroup` slug (or `null`) forward — still a flag, not a decision.
+
+### 3.5 Research the lore dates
+
+Dispatch one `Agent` (`subagent_type: "general-purpose"`, `"research-lore-dates"`) over the
+whole consolidated list, with the [lore-date prompt](REFERENCE.md#lore-date-prompt). One agent
+covers every medium so that the Series keeps to one in-universe calendar. Pass its findings
+through `applyLoreDates(entries, findings)` from `pipeline/apply-lore-dates.js`, which fills
+`loreDate` directly (ADR-0015). Leave `chronologicalOrder` null: the rank is the maintainer's,
+and **Reseed all ranks from lore dates** in the Timeline phase starts it for them.
+
+If the agent errors, pass `[]` as the findings and tell the maintainer the dates are blank
+because the research failed.
 
 ### 4. Delegate to curate-series (empty starting set)
 

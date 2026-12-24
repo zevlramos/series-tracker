@@ -181,4 +181,31 @@ describe('diffSeries', () => {
     assert.deepStrictEqual(result.unchanged, ['resident-evil-2002']);
     assert.equal(result.changed.length, 0);
   });
+
+  it('never proposes erasing a value that research missed', () => {
+    const existing = [{ ...baseEntry, imageUrl: 'https://example.org/cover.jpg' }];
+    const freshEntry = { ...freshMatch, imageUrl: null, releaseDate: null };
+    const result = diffSeries(existing, { matches: [{ existingId: baseEntry.id, freshEntry }], unmatched: [] });
+    assert.deepEqual(result.unchanged, [baseEntry.id]);
+  });
+
+  describe('loreDate', () => {
+    const diffLore = (old, fresh) => diffSeries(
+      [{ ...baseEntry, loreDate: old }],
+      { matches: [{ existingId: baseEntry.id, freshEntry: { ...freshMatch, loreDate: fresh } }], unmatched: [] }
+    ).changed[0]?.fields.loreDate;
+
+    it('proposes a newly found, corrected or more precise date', () => {
+      assert.deepEqual(diffLore(null, '1998'), { old: null, new: '1998' });
+      assert.deepEqual(diffLore('1998', '1999'), { old: '1998', new: '1999' });
+      assert.deepEqual(diffLore('1998', '1998-07'), { old: '1998', new: '1998-07' });
+      assert.deepEqual(diffLore('1998-07', '1999'), { old: '1998-07', new: '1999' });
+    });
+
+    it('never proposes erasing a date, or making it less precise', () => {
+      assert.equal(diffLore('1998', null), undefined);
+      assert.equal(diffLore('1998-07-24', '1998'), undefined);
+      assert.equal(diffLore('1998-07-24', '1998-07'), undefined);
+    });
+  });
 });
