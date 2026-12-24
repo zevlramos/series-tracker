@@ -82,6 +82,7 @@ body {
   background: var(--surface);
   border-radius: 0.25rem;
   cursor: pointer;
+  position: relative;
   transition: background 0.15s;
 }
 
@@ -91,6 +92,25 @@ body {
 
 .toc-title {
   font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link covers its whole row, so the row is one click target and one tab
+   stop. */
+.toc-title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.toc-title:focus-visible {
+  outline: none;
+}
+
+.toc-title:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .toc-medium {
@@ -158,6 +178,11 @@ body {
   color: var(--accent);
 }
 
+/* Focus lands here after each page change so screen readers announce it. */
+.entry-title:focus {
+  outline: none;
+}
+
 .entry-medium {
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -166,12 +191,19 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.entry-reason {
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.entry-release-date,
 .entry-lore-date {
   font-size: 0.9rem;
   opacity: 0.75;
   margin-bottom: 1rem;
 }
 
+.entry-release-date-label,
 .entry-lore-date-label {
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -385,9 +417,7 @@ html.frame-pinned .viewport {
   font-size: 0.8rem;
   opacity: 0.5;
   margin-top: 0.2rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
 .toc-entry-meta {
@@ -498,5 +528,16 @@ html.frame-pinned .viewport {
   }
   .entry-cover {
     width: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

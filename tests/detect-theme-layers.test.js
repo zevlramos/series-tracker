@@ -9,7 +9,7 @@ describe('detectThemeLayers', () => {
   it('reports absent layers for a bare series dir', () => {
     const dir = mkdtempSync(join(tmpdir(), 'series-'));
     try {
-      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: false, hasThemeJs: false });
+      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: false, hasThemeJs: false, hasViewJs: false });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -19,9 +19,11 @@ describe('detectThemeLayers', () => {
     const dir = mkdtempSync(join(tmpdir(), 'series-'));
     try {
       writeFileSync(join(dir, 'theme.css'), '/* skin */');
-      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: true, hasThemeJs: false });
+      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: true, hasThemeJs: false, hasViewJs: false });
       writeFileSync(join(dir, 'theme.js'), '// behavior');
-      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: true, hasThemeJs: true });
+      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: true, hasThemeJs: true, hasViewJs: false });
+      writeFileSync(join(dir, 'view.js'), '// view');
+      assert.deepEqual(detectThemeLayers(dir), { hasThemeCss: true, hasThemeJs: true, hasViewJs: true });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
