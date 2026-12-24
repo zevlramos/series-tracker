@@ -123,13 +123,25 @@ export function openDoor(entry) {
   ];
 
   const close = () => {
-    removeEventListener('pointerdown', close, true);
-    removeEventListener('keydown', close, true);
+    removeEventListener('keydown', skipKey, true);
     parts.forEach(a => a.cancel());
     scene.remove();
   };
-  addEventListener('pointerdown', close, true);
-  addEventListener('keydown', close, true);
+  // The input that skips the door must not also act on the page behind it.
+  const skipKey = (e) => {
+    close();
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  addEventListener('keydown', skipKey, true);
+  // A press hides the door at once, but the scene stays to catch the click.
+  scene.addEventListener('pointerdown', () => {
+    parts.forEach(a => a.cancel());
+    scene.style.opacity = '0';
+  });
+  scene.addEventListener('click', close);
+  scene.addEventListener('pointercancel', close);
   parts.at(-1).finished.then(close, () => {});
   // Timers still run in a background tab, where animations may not finish.
   setTimeout(close, 1800);
