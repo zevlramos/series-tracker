@@ -75,3 +75,12 @@ None — all five facets returned findings with sources.
 - Chosen: **c — Menu Screen, 1997** — maintainer's pick ("winner by a mile"), no evolve rounds requested. First theme for this Series (no incumbent to diverge from); the agent's recommendation had been a, overruled by the pick.
 - Refused: a and b (deleted with the switcher at ship).
 - Structural ideas deferred to Layout-Mode/Shell-knob follow-ups: b's ambient-particle layer (atmosphere DOM stirred per `shell:render`) demoed well and is plausibly reusable by another Series — candidate for a "promote to shared Shell knob" issue per ADR-0017 if wanted.
+
+### Redesign, December 2026
+
+The same thesis, rebuilt as the 1997 main menu itself. It replaces what c describes above:
+
+- Type is Jersey 15 instead of VT323, and the cursor is a drawn glove instead of ☞.
+- It has a `theme.js`: list cursor, portrait window, typed dialogue box, Config, and menu sounds that start off.
+- The bookmark strip became the jump menu (ADR-0020).
+- The Up/Down list cursor stays in this Series' `theme.js`. No other Series uses Paged today; move it into the Shell if one wants it.

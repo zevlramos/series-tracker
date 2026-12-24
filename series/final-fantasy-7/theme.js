@@ -5,6 +5,16 @@
 const app = document.getElementById('app');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// A handler that fails costs its decoration, never the page (ADR-0017).
+const guarded = (fn) => (...args) => {
+  try {
+    return fn(...args);
+  } catch (err) {
+    console.warn('theme.js:', err);
+  }
+};
+const listen = (target, type, fn) => target.addEventListener(type, guarded(fn));
+
 // ---- Saved settings ------------------------------------------------------
 
 const STORE_KEY = 'ff7-config';
@@ -103,7 +113,7 @@ function restoreCursor() {
 // Mouse only: a finger lands on a row to scroll as often as to choose it.
 // Browsers also send a motionless move when the list scrolls under a resting
 // mouse, which must not steal the cursor from the arrow keys.
-app.addEventListener('pointermove', (e) => {
+listen(app, 'pointermove', (e) => {
   if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return;
   const row = e.target.closest('.toc-entry');
   if (!row || row.classList.contains('cursor')) return;
@@ -111,18 +121,18 @@ app.addEventListener('pointermove', (e) => {
   // Focus on a row follows the hand, so Enter opens the row it points at.
   if (document.activeElement.closest('.toc-entry')) row.querySelector('a')?.focus({ preventScroll: true });
 });
-app.addEventListener('focusin', (e) => setCursor(e.target.closest('.toc-entry'), { silent: true }));
+listen(app, 'focusin', (e) => setCursor(e.target.closest('.toc-entry'), { silent: true }));
 
-app.addEventListener('click', (e) => {
+listen(app, 'click', (e) => {
   if (e.target.closest('.jump-menu-toggle')) play('confirm');
   // Tapping a dialogue box finishes the line.
   e.target.closest('.entry-reason')?.classList.add('typed');
 });
 
-document.addEventListener('keydown', (e) => {
+listen(document, 'keydown', (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (document.querySelector('dialog[open], :popover-open')) return;
-  const inPlay = e.target === document.body || e.target.closest?.('.viewport');
+  const inPlay = e.target === document.body || e.target.closest?.('.viewport, .sort-bar');
   if (!inPlay) return;
 
   const all = rows();
@@ -160,7 +170,7 @@ function buildPreview() {
 // a sweep down the list doesn't fetch every one.
 const wide = matchMedia('(min-width: 861px)');
 let coverTimer = 0;
-wide.addEventListener('change', () => {
+listen(wide, 'change', () => {
   const row = app.querySelector('.toc-entry.cursor');
   if (row) showPreview(row);
 });
@@ -168,7 +178,7 @@ wide.addEventListener('change', () => {
 function showPreview(row) {
   clearTimeout(coverTimer);
   if (!wide.matches) return;
-  coverTimer = setTimeout(showCover, 80, row);
+  coverTimer = setTimeout(guarded(showCover), 80, row);
   const { medium, releaseDate, loreDate } = row.dataset;
   preview.dataset.medium = medium ?? '';
 
@@ -191,7 +201,7 @@ function showCover(row) {
   if (cover) {
     const img = document.createElement('img');
     img.alt = '';
-    img.addEventListener('error', () => img.replaceWith(orb));
+    listen(img, 'error', () => img.replaceWith(orb));
     img.src = cover;
     art.replaceChildren(img);
   } else {
@@ -210,7 +220,7 @@ function typeReason() {
   // and screen readers get the untouched sentence.
   const spoken = document.createElement('span');
   spoken.className = 'ff7-sr';
-  spoken.textContent = text;
+  spoken.append(...reason.childNodes); // moved, not replaced: the text is the Shell's
   const shown = document.createElement('span');
   shown.setAttribute('aria-hidden', 'true');
   let i = 0;
@@ -231,7 +241,7 @@ function typeReason() {
     }
     shown.append(word);
   }
-  reason.replaceChildren(spoken, shown);
+  reason.append(spoken, shown);
 }
 
 // ---- Config --------------------------------------------------------------
@@ -256,7 +266,7 @@ function buildConfig() {
     const el = document.createElement('button');
     el.type = 'button';
     el.textContent = label;
-    el.addEventListener('click', () => {
+    listen(el, 'click', () => {
       onClick();
       applyWindowColour();
       saveConfig();
@@ -276,12 +286,12 @@ function buildConfig() {
     const label = document.createElement('label');
     label.innerHTML = `<span>${name}</span><input type="range" min="0" max="${CHANNEL_MAX}"><output></output>`;
     const input = label.querySelector('input');
-    input.addEventListener('input', () => {
+    listen(input, 'input', () => {
       config.window[corner][i] = Number(input.value);
       applyWindowColour();
       sync();
     });
-    input.addEventListener('change', saveConfig);
+    listen(input, 'change', saveConfig);
     return [label, input, label.querySelector('output')];
   });
 
@@ -302,9 +312,9 @@ function buildConfig() {
   }
   sync();
 
-  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => play('cancel'));
+  listen(dialog.querySelector('[data-close]'), 'click', () => dialog.close());
+  listen(dialog, 'click', (e) => { if (e.target === dialog) dialog.close(); });
+  listen(dialog, 'close', () => play('cancel'));
   return dialog;
 }
 
@@ -316,7 +326,7 @@ function addConfig() {
   open.type = 'button';
   open.className = 'ff7-config-open';
   open.textContent = 'Config';
-  open.addEventListener('click', () => {
+  listen(open, 'click', () => {
     dialog.showModal();
     play('confirm');
   });
@@ -328,24 +338,20 @@ function addConfig() {
 
 let lastMode = null;
 
-function onRender({ detail } = {}) {
-  try {
-    if (detail) {
-      if (detail.mode === 'page') rememberedId = detail.entryId;
-      else if (lastMode === 'toc') rememberedId = null; // new order, start at the top
-      if (lastMode) play(detail.mode === 'toc' && lastMode === 'page' ? 'cancel' : 'confirm');
-    }
-    lastMode = app.dataset.view;
-    if (!preview.isConnected) {
-      app.append(preview);
-      addConfig();
-    }
-    restoreCursor();
-    typeReason();
-  } catch (err) {
-    console.warn('theme.js:', err);
+const onRender = guarded(({ detail } = {}) => {
+  if (detail) {
+    if (detail.mode === 'page') rememberedId = detail.entryId;
+    else if (lastMode === 'toc') rememberedId = null; // new order, start at the top
+    if (lastMode) play(detail.mode === 'toc' && lastMode === 'page' ? 'cancel' : 'confirm');
   }
-}
+  lastMode = app.dataset.view;
+  if (!preview.isConnected) {
+    app.append(preview);
+    addConfig();
+  }
+  restoreCursor();
+  typeReason();
+});
 
 applyWindowColour();
 app.addEventListener('shell:render', onRender);

@@ -4,7 +4,8 @@
 // toggle's expanded state from the browser. A theme with room to spare can
 // show .jump-menu-list permanently and hide the toggle.
 
-// `href(entryId)` links to an entry in the current order.
+// `href(entryId)` links to an entry in the current order, `href(null)` to the
+// contents.
 export function buildJumpMenu({ entries }, href) {
   const nav = document.createElement('nav');
   nav.className = 'jump-menu';
@@ -20,16 +21,21 @@ export function buildJumpMenu({ entries }, href) {
   toggle.popoverTargetElement = list;
   toggle.innerHTML = '<span class="jump-menu-count"></span><span class="jump-menu-current"></span>';
 
-  for (const entry of entries) {
+  const addLink = (id, text, className) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.className = 'jump-menu-link' + (entry.status ? ' done' : '');
-    link.href = href(entry.id);
-    link.dataset.entryId = entry.id;
-    link.dataset.medium = entry.medium;
-    link.textContent = entry.title;
+    link.className = `jump-menu-link ${className}`;
+    link.href = href(id);
+    link.textContent = text;
     item.appendChild(link);
     list.appendChild(item);
+    return link;
+  };
+  addLink(null, 'Contents', 'jump-menu-contents');
+  for (const entry of entries) {
+    const link = addLink(entry.id, entry.title, entry.status ? 'done' : '');
+    link.dataset.entryId = entry.id;
+    link.dataset.medium = entry.medium;
   }
 
   list.addEventListener('click', (e) => {

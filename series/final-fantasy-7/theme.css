@@ -192,7 +192,7 @@ html.frame-pinned #app {
 /* The gloved hand */
 .sort-btn.active::before,
 .toc-entry::before,
-.jump-menu-link[aria-current]::before,
+.jump-menu-link::before,
 .page-nav-btn::before {
   content: '';
   position: absolute;
@@ -516,6 +516,23 @@ html.frame-pinned #app {
 
 .jump-menu-link:hover {
   background: rgb(255 255 255 / 0.1);
+}
+
+/* One hand in the menu: on the row under the mouse, else the focused row, else
+   the current one */
+.jump-menu-link::before {
+  visibility: hidden;
+}
+
+.jump-menu-link:hover::before,
+.jump-menu-list:not(:has(.jump-menu-link:hover)) .jump-menu-link:focus-visible::before,
+.jump-menu-list:not(:has(.jump-menu-link:is(:hover, :focus-visible))) .jump-menu-link[aria-current]::before {
+  visibility: visible;
+}
+
+/* The way back to the list is not an entry, so it has no materia */
+.jump-menu-contents::after {
+  content: none;
 }
 
 .jump-menu-link:focus-visible {
@@ -901,7 +918,7 @@ html.frame-pinned #app {
 
   .sort-bar {
     grid-area: 2 / 1 / auto / span 2;
-    flex-direction: row;
+    flex-flow: row wrap;
     padding: 0.35rem 0.9rem 0.35rem 0.5rem;
   }
 
