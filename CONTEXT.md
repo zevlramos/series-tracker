@@ -46,6 +46,10 @@ The optional per-Series CSS the Shell loads on top of the **Visual tokens**, car
 **`theme.js`** (Experiential behavior):
 The optional per-Series ES module the Series' index loads after the Shell bootstrap, carrying series-specific ambient behavior (decoration, atmosphere, motion reacting to the Shell's `shell:render` event) that CSS can't express. It lives under a progressive-enhancement contract — enhance only, never own; the Series must remain fully usable with the file deleted. Structure and navigation still belong to **Layout Modes**. Full contract in [[0017-per-series-theme-js-progressive-enhancement]].
 
+**Home panel**:
+One Series' section on the home page: its progress, what is next in **Recommended order**, and a mark per visible Entry. The structure is shared (`src/landing.js`); a Series may dress it with an optional `home.css` and add behavior with an optional `home.js`. See [[0021-home-panel-per-series-layers]].
+_Avoid_: Card, Tile.
+
 **Layout Mode**:
 One of the Shell's curated, enumerated page structures, chosen in a Series' Theme — e.g. *Paged* (TOC landing, one Entry per page, flip navigation, bookmark-tab jump-index). The mode owns structure and navigation (including which jump-index style is used); Visual tokens skin it. Layout is a theming axis, not just colors/fonts. Launch ships the *Paged* mode only. Structure and navigation live here (shared); surface look lives in a Series' `theme.css`, and bespoke series-only behavior may live in its `theme.js` under the [[0017-per-series-theme-js-progressive-enhancement]] contract. See [[0006-layout-mode-theme-dimension]], [[0010-two-layer-theme-structure-vs-surface]].
 

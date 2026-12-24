@@ -1,0 +1,400 @@
+/* Resident Evil on the home page: the case file from theme.css, lying open on
+   the desk. Everything is scoped to this Series' panel. */
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
+
+[data-series='resident-evil'] {
+  --ink: #2c2416;
+  --ink-soft: #5e4f33;
+  --red: #9c1220;
+  position: relative;
+  overflow: hidden;
+  background: #3a3028 radial-gradient(ellipse at 50% 30%, #4b3f34, #2b231c);
+  color: var(--ink);
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+
+/* Paper on a leather cover */
+[data-series='resident-evil'] .panel-body {
+  padding: clamp(1.4rem, 4vw, 2.4rem) clamp(1.1rem, 4vw, 2.4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background:
+    repeating-linear-gradient(transparent 0 26px, rgba(139, 119, 80, 0.09) 26px 27px),
+    #d8ccaa;
+  border-radius: 0 6px 6px 0;
+  box-shadow:
+    0 0 0 7px #2a2218,
+    -7px 0 0 7px #1e1a12,
+    4px 8px 22px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-series='resident-evil'] .panel-body > * {
+  grid-column: 1 / -1;
+}
+
+[data-series='resident-evil'] .panel-name {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1a1208;
+}
+
+/* The stamp from the Series page header */
+[data-series='resident-evil'] .panel-name::before {
+  content: 'CONFIDENTIAL' / '';
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.1rem;
+  padding: 0.3rem 0.7rem 0.2rem;
+  border: 2px solid currentColor;
+  transform: rotate(-3deg);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  opacity: 0.75;
+}
+
+/* A print of the mansion, clipped to the top of the file */
+[data-series='resident-evil'] .panel-art {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-top: -0.6rem;
+  border: 7px solid #ece4cd;
+  box-shadow: 1px 3px 7px rgba(40, 28, 10, 0.5);
+  transform: rotate(2deg);
+  overflow: visible;
+}
+
+[data-series='resident-evil'] .art-scene {
+  position: absolute;
+  inset: 0;
+  background: url('home-art.svg') center / cover;
+}
+
+[data-series='resident-evil'] .panel-art::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -1.5rem;
+  left: 18%;
+  width: 0.8rem;
+  height: 2.7rem;
+  border: 2px solid #77736a;
+  border-radius: 0.5rem;
+  box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+[data-series='resident-evil'] .panel-progress {
+  padding-top: 1.1rem;
+  border-top: 3px double #8b7750;
+}
+
+[data-series='resident-evil'] .progress-count strong {
+  font-weight: 400;
+  font-size: 1.9rem;
+}
+
+/* A typed checklist: finished ones struck with an X, the next ringed in pencil */
+[data-series='resident-evil'] .marks {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  gap: 3px;
+}
+
+[data-series='resident-evil'] .mark {
+  position: relative;
+  width: 100%;
+  height: 1.3rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid #9c8a62;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+[data-series='resident-evil'] .mark.done {
+  background: none;
+  border-color: var(--ink);
+}
+
+[data-series='resident-evil'] .mark.done::before {
+  content: 'X';
+  margin-top: 0.15em;
+}
+
+[data-series='resident-evil'] .mark.next {
+  outline: 0;
+}
+
+/* The pencil ring is a circle uncovered by a sweeping conic mask */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+
+[data-series='resident-evil'] .mark.next::after {
+  content: '';
+  position: absolute;
+  inset: -5px -4px;
+  border: 2.5px solid var(--red);
+  border-radius: 48% 55% 46% 58%;
+  transform: rotate(-8deg);
+  mask: conic-gradient(from 20deg, #000 var(--sweep), transparent 0);
+  pointer-events: none;
+}
+
+[data-series='resident-evil'] .mark.selected,
+[data-series='resident-evil'] .mark:hover {
+  background: var(--ink);
+  color: #e6dcc0;
+}
+
+[data-series='resident-evil'] .media {
+  font-size: 0.9rem;
+}
+
+[data-series='resident-evil'] .medium.none {
+  color: var(--ink-soft);
+}
+
+[data-series='resident-evil'] .detail-label {
+  color: var(--red);
+}
+
+[data-series='resident-evil'] .detail-facts {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+[data-series='resident-evil'] .cover-img,
+[data-series='resident-evil'] .cover-blank {
+  border: 5px solid #ece4cd;
+  box-shadow: 1px 3px 7px rgba(40, 28, 10, 0.45);
+  transform: rotate(var(--tilt, -1.5deg));
+}
+
+[data-series='resident-evil'] .cover-blank {
+  background: #38322a;
+  color: #e6dcc0;
+}
+
+[data-series='resident-evil'] .panel-upcoming {
+  padding-top: 1rem;
+  border-top: 1px solid #a5946b;
+}
+
+[data-series='resident-evil'] .panel-upcoming h3,
+[data-series='resident-evil'] .upcoming-number,
+[data-series='resident-evil'] .upcoming-medium {
+  color: var(--ink-soft);
+}
+
+[data-series='resident-evil'] .panel-link {
+  padding-top: 0.85rem;
+  background: var(--red);
+  color: #f6eeda;
+}
+
+[data-series='resident-evil'] .panel-link:hover {
+  background: #7a0c18;
+}
+
+[data-series='resident-evil'] :is(button, a):focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 30rem) {
+  [data-series='resident-evil'] .detail-title {
+    font-size: 1.15rem;
+  }
+
+  [data-series='resident-evil'] .detail-reason {
+    font-size: 0.95rem;
+  }
+}
+
+[data-series='resident-evil'] .upcoming:is(:hover, .selected) .upcoming-title {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Layers added by home.js ------------------------------------------------ */
+
+/* Torchlight: one oversized dark sheet with a hole in it, moved over the desk */
+.re-torch {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 200rem;
+  height: 200rem;
+  margin: -100rem 0 0 -100rem;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 160, 0.13) 0,
+    rgba(255, 214, 140, 0.05) 9rem,
+    rgba(12, 8, 5, 0.3) 17rem,
+    rgba(12, 8, 5, 0.52) 27rem
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.re-torch.on {
+  will-change: transform;
+  opacity: 1;
+}
+
+/* Positions follow the drawing in home-art.svg (600 by 400) */
+.re-window {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+
+.re-window.upper {
+  left: 48.3%;
+  top: 51.5%;
+  width: 3.4%;
+  height: 9.5%;
+}
+
+/* Dark when shown: this is the window's light failing */
+.re-window.lower {
+  left: 43.6%;
+  top: 68%;
+  width: 2.5%;
+  height: 7%;
+  background: #171310;
+  opacity: 0;
+}
+
+/* Someone crosses the lit window when you look closely at the photo */
+.re-figure {
+  position: absolute;
+  bottom: -5%;
+  left: -110%;
+  width: 70%;
+  height: 78%;
+  background:
+    radial-gradient(circle at 50% 16%, #15100c 0 24%, transparent 26%),
+    radial-gradient(ellipse 50% 72% at 50% 100%, #15100c 98%, transparent);
+}
+
+.re-lightning {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fffbe8, rgba(255, 251, 232, 0.35));
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+/* The door */
+.re-door {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  perspective: 60rem;
+  overflow: hidden;
+  animation: re-dark 0.25s both;
+}
+
+.re-door-frame {
+  position: relative;
+  height: min(76vh, 40rem);
+  aspect-ratio: 1 / 2;
+  background: #000;
+  box-shadow: 0 0 0 0.9rem #2b1a10, 0 0 0 1.05rem #0c0704, 0 0 6rem 1rem rgba(120, 80, 40, 0.25);
+  transform-style: preserve-3d;
+  animation: re-approach 1.5s cubic-bezier(0.5, 0, 0.8, 0.6) both;
+}
+
+.re-door-leaf {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(255, 200, 130, 0.16), rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 7px),
+    #5a321b;
+  transform-origin: left;
+  animation: re-swing 1s 0.45s cubic-bezier(0.45, 0, 0.6, 1) both;
+}
+
+.re-door-leaf::before,
+.re-door-leaf::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0.35rem 0.4rem 0.5rem rgba(0, 0, 0, 0.55),
+    inset -0.15rem -0.15rem 0.2rem rgba(255, 190, 120, 0.25),
+    0 0 0 0.3rem #64391f;
+}
+
+.re-door-leaf::before { top: 7%; height: 46%; }
+.re-door-leaf::after { bottom: 6%; height: 30%; }
+
+.re-door-handle {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  top: 57%;
+  width: 15%;
+  height: 1.8%;
+  border-radius: 1rem;
+  background: linear-gradient(#f0d27c, #7a5718);
+  box-shadow: 0 0.3rem 0.4rem rgba(0, 0, 0, 0.6);
+  transform-origin: 92% 50%;
+  animation: re-handle 0.4s 0.15s both;
+}
+
+@keyframes re-dark { from { opacity: 0; } }
+@keyframes re-handle { 60%, to { transform: rotate(-32deg); } }
+@keyframes re-swing { to { transform: rotateY(-98deg); } }
+@keyframes re-approach { 35% { transform: none; } to { transform: scale(3.4); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-series='resident-evil'] .panel-art { animation: re-print 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  [data-series='resident-evil'] .panel-name::before { animation: re-stamp 0.22s 0.55s cubic-bezier(0.6, 0, 0.9, 0.5) backwards; }
+  /* Typed left to right along the strip */
+  [data-series='resident-evil'] .mark.done::before { animation: re-key 0.09s calc(0.75s + var(--i) * 45ms) backwards; }
+  [data-series='resident-evil'] .mark.next::after { animation: re-ring 0.45s calc(0.85s + var(--i) * 45ms) ease-out backwards; }
+  [data-series='resident-evil'] .cover > * { animation: re-drop 0.2s ease-out backwards; }
+
+  .re-window.lower { animation: re-flicker 7s infinite; }
+  .re-lightning { animation: re-lightning 13s 3s infinite; }
+  .panel-art:hover .re-figure { animation: re-cross 2.6s 0.4s linear; }
+
+  @keyframes re-print { from { opacity: 0; transform: translate(3rem, -5rem) rotate(14deg); } }
+  @keyframes re-stamp { from { opacity: 0; transform: rotate(-8deg) scale(2.2); } }
+  @keyframes re-key { from { opacity: 0; transform: translateY(-3px) scale(1.4); } }
+  @keyframes re-ring { from { --sweep: 0deg; } }
+  @keyframes re-drop { from { opacity: 0; transform: translateY(-1rem) rotate(5deg) scale(1.08); } }
+  @keyframes re-flicker {
+    0%, 61%, 64%, 66%, 71%, 100% { opacity: 0; }
+    62%, 63%, 67%, 70% { opacity: 0.85; }
+  }
+  @keyframes re-lightning {
+    0%, 3%, 100% { opacity: 0; }
+    0.6% { opacity: 0.9; }
+    1.1% { opacity: 0.15; }
+    1.6% { opacity: 0.75; }
+  }
+  @keyframes re-cross { to { left: 140%; } }
+}
