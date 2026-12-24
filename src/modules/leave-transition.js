@@ -8,9 +8,15 @@ export function onLeave(panel, build, ms) {
     const link = e.target.closest('a');
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    e.preventDefault();
 
-    const layer = build();
+    let layer;
+    try {
+      layer = build();
+    } catch (err) {
+      console.warn('leave transition:', err);
+      return; // the browser follows the link as usual
+    }
+    e.preventDefault();
     document.body.appendChild(layer);
     // Coming back with the browser's Back button restores this page as it was
     // left, so take the animation off again.

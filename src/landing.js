@@ -107,6 +107,7 @@ function connectEntries(panel, { ordered, next }) {
   const resting = next ?? ordered.at(-1);
   let shown = null;
   let pinned = null;
+  let slid = false;
 
   function show(entry) {
     if (entry === shown) return;
@@ -137,10 +138,13 @@ function connectEntries(panel, { ordered, next }) {
   panel.addEventListener('click', (e) => {
     const entry = entryAt(e.target);
     if (!entry) return;
-    pinned = entry === pinned ? null : entry;
+    // A tap that moved a little has already pinned its entry.
+    if (!slid) pinned = entry === pinned ? null : entry;
+    slid = false;
     show(entry);
   });
   document.addEventListener('pointerdown', (e) => {
+    slid = false;
     // The detail area holds the link to the pinned Entry, so using it keeps the pin.
     if (panel.contains(e.target) && e.target.closest('[data-entry], .panel-detail')) return;
     pinned = null;
@@ -152,7 +156,8 @@ function connectEntries(panel, { ordered, next }) {
   strip.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'touch') return;
     const entry = entryAt(document.elementFromPoint(e.clientX, e.clientY));
-    if (!entry) return;
+    if (!entry || entry === pinned) return;
+    slid = true;
     pinned = entry;
     show(entry);
   });
