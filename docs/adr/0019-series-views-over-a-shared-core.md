@@ -25,6 +25,7 @@ A view must:
 2. Navigate with links built by `href`, or with `go`. It never touches `location` or `history`.
 3. Mark up rows as `.toc-entry[data-entry-id]` containing a link, and the entry heading as `.entry-title` with `tabindex="-1"`. The core moves focus to them.
 4. Show the title, status and **Recommended reason** of every Entry, and work by keyboard, at phone width, and with reduced motion.
+5. Link back to the home page, as the Paged header's `.series-home` does.
 
 If `view.js` fails to load, to mount, or to draw its first page, the Shell logs it, drops the Series' `theme.css`, and falls back to the Paged layout.
 

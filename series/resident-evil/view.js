@@ -9,7 +9,7 @@ import { createCover } from './cover.js';
 
 const isPhone = matchMedia('(max-width: 899px)');
 
-const ORDERS = { recommended: 'Recommended', release: 'Release', chronological: 'Timeline' };
+const ORDERS = { recommended: 'Recommended', release: 'Release', chronological: 'Chronological' };
 const MEDIUMS = {
   game: 'Game', film: 'Film', show: 'Show', novel: 'Novel',
   comic: 'Comic', audio: 'Audio drama', stagePlay: 'Stage play'
@@ -44,7 +44,7 @@ export function createView(root, ctx) {
   root.innerHTML = `
     <div class="side">
       <header class="series-header">
-        <a class="home" href="../../">All series</a>
+        <a class="series-home" href="../../">All series</a>
         <h1>${esc(series.name)}</h1>
         <div class="vitals" data-condition="${condition.key}">
           <canvas class="monitor" aria-hidden="true"></canvas>
@@ -67,6 +67,7 @@ export function createView(root, ctx) {
   const $ = sel => root.querySelector(sel);
   const main = $('.screen');
   const mapPanel = $('.map');
+  const behindSheet = [main, $('.series-header'), $('.bar')];
   const caption = $('.map-caption');
   const barMap = $('.bar-map');
 
@@ -98,7 +99,8 @@ export function createView(root, ctx) {
     // Nothing on the map is drawn or moved while its sheet is closed.
     map.setVisible(!sheet || open);
     mapPanel.inert = sheet && !open;
-    main.inert = sheet && open;
+    map.setStandalone(sheet && open);
+    for (const el of behindSheet) el.inert = sheet && open;
     barMap.setAttribute('aria-expanded', String(sheet && open));
   }
   const closeMap = () => { setMap(false); barMap.focus({ preventScroll: true }); };
@@ -135,7 +137,7 @@ export function createView(root, ctx) {
         <section class="area">
           <h2>${esc(s.name)} <span>${countDone(s.entries)} of ${s.entries.length}</span></h2>
           <ol class="toc-list" start="${n + 1}">
-            ${s.entries.map(e => row(e, ++n, order)).join('')}
+            ${s.entries.map(e => row(e, ++n, order, next)).join('')}
           </ol>
         </section>`).join('')}
       <p class="itchy">Itchy.<br>Tasty.</p>`;
@@ -146,10 +148,12 @@ export function createView(root, ctx) {
   });
   main.addEventListener('pointerleave', () => map.highlight(null));
 
-  function row(entry, n, order) {
+  const stateClass = (entry, objective) => (entry.status ? ' is-done' : entry === objective ? ' is-next' : '');
+
+  function row(entry, n, order, objective) {
     const view = ctx.present(entry);
     return `
-      <li class="toc-entry${view.statusDone ? ' is-done' : ''}" data-entry-id="${esc(view.id)}" data-branch="${esc(view.branch)}">
+      <li class="toc-entry${stateClass(entry, objective)}" data-entry-id="${esc(view.id)}" data-branch="${esc(view.branch)}">
         <span class="chip" aria-hidden="true">${n}</span>
         <div>
           <a class="toc-title" href="${esc(ctx.href({ entryId: view.id, order }))}">${titleHtml(view.title)}</a>
@@ -179,7 +183,7 @@ export function createView(root, ctx) {
 
   // --- Entry ---
 
-  function renderEntry(from) {
+  function renderEntry(from, objective) {
     const { entry, entries, index, order } = state;
     const view = ctx.present(entry);
     const facts = [
@@ -192,7 +196,7 @@ export function createView(root, ctx) {
     const link = (at, cls, word) => {
       const e = entries[at];
       return e ? `
-        <a class="${cls}${e.status ? ' is-done' : ''}" href="${esc(ctx.href({ entryId: e.id, order }))}">
+        <a class="${cls}${stateClass(e, objective)}" href="${esc(ctx.href({ entryId: e.id, order }))}">
           <span class="chip" aria-hidden="true">${at + 1}</span>
           <span><small>${word}</small><b>${titleHtml(e.title)}</b></span>
         </a>` : '<span></span>';
@@ -205,7 +209,7 @@ export function createView(root, ctx) {
         <div class="entry-object"></div>
         <div class="entry-file">
           <h2 class="entry-title" tabindex="-1">${titleHtml(view.title)}</h2>
-          <p class="entry-status${view.statusDone ? ' is-done' : ''}">${esc(view.statusLabel)}</p>
+          <p class="entry-status${stateClass(entry, objective)}">${esc(view.statusLabel)}</p>
           <div class="note">
             <h3>Why it’s here</h3>
             <p class="entry-reason">${esc(view.recommendedReason)}</p>
@@ -229,7 +233,8 @@ export function createView(root, ctx) {
       src: view.imageSrc,
       medium: entry.medium,
       label: stripYear(entry.title),
-      back
+      back,
+      done: view.statusDone
     });
     main.querySelector('.entry-object').append(cover.el);
     cover.enter(from);
@@ -285,7 +290,7 @@ export function createView(root, ctx) {
       if (next.mode === 'page') {
         const paging = prev?.mode === 'page';
         const from = paging ? Math.sign(next.index - prev.index) : 0;
-        renderEntry(from);
+        renderEntry(from, objective);
         walkTo(next.index, { instant: !prev });
         if (prev && !paging && !reducedMotion()) door = openDoor(next.entry);
         else if (paging && !reducedMotion()) {

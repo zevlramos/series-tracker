@@ -10,6 +10,8 @@ export function renderSeriesIndex(name, { hasThemeCss = false, hasThemeJs = fals
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fandom swaps covers for a grey placeholder when another site asks for them -->
+  <meta name="referrer" content="no-referrer">
   <title>${safe} — Series Tracker</title>
   <link rel="stylesheet" href="../../style.css">${themeCssLink}
 </head>

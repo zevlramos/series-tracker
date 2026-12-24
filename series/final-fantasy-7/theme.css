@@ -155,6 +155,21 @@ html.frame-pinned #app {
   to { opacity: 0.8; transform: translateX(-0.4rem); }
 }
 
+/* The way out sits in the wordmark's window */
+.series-home {
+  grid-area: 1 / 1;
+  place-self: center end;
+  z-index: 1;
+  padding: 0.6rem 1.4rem;
+  color: var(--ink-soft);
+  text-shadow: var(--shadow);
+  text-underline-offset: 0.25em;
+}
+
+.series-home:hover {
+  color: #fff;
+}
+
 /* Command window: the order of the list, and Config */
 .sort-bar {
   grid-area: 1 / 2 / span 2;
@@ -192,7 +207,7 @@ html.frame-pinned #app {
 /* The gloved hand */
 .sort-btn.active::before,
 .toc-entry::before,
-.jump-menu-link[aria-current]::before,
+.jump-menu-link::before,
 .page-nav-btn::before {
   content: '';
   position: absolute;
@@ -516,6 +531,23 @@ html.frame-pinned #app {
 
 .jump-menu-link:hover {
   background: rgb(255 255 255 / 0.1);
+}
+
+/* One hand in the menu: on the row under the mouse, else the focused row, else
+   the current one */
+.jump-menu-link::before {
+  visibility: hidden;
+}
+
+.jump-menu-link:hover::before,
+.jump-menu-list:not(:has(.jump-menu-link:hover)) .jump-menu-link:focus-visible::before,
+.jump-menu-list:not(:has(.jump-menu-link:is(:hover, :focus-visible))) .jump-menu-link[aria-current]::before {
+  visibility: visible;
+}
+
+/* The way back to the list is not an entry, so it has no materia */
+.jump-menu-contents::after {
+  content: none;
 }
 
 .jump-menu-link:focus-visible {
@@ -884,9 +916,15 @@ html.frame-pinned #app {
   .series-header h1 {
     display: flex;
     align-items: center;
-    padding: 0.6rem 1.1rem;
-    font-size: clamp(1.45rem, 6.6vw, 2.4rem);
+    padding: 2.2rem 1.1rem 0.6rem;
+    font-size: clamp(1.45rem, 6vw, 2.4rem);
     --meteor: 5rem;
+  }
+
+  .series-home {
+    place-self: start;
+    padding: 0.7rem 1.1rem 0.3rem;
+    font-size: 1.05rem;
   }
 
   .series-progress {
@@ -901,7 +939,7 @@ html.frame-pinned #app {
 
   .sort-bar {
     grid-area: 2 / 1 / auto / span 2;
-    flex-direction: row;
+    flex-flow: row wrap;
     padding: 0.35rem 0.9rem 0.35rem 0.5rem;
   }
 

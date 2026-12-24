@@ -45,7 +45,7 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
 | `validate-draft.js` | `validateDraft(draft) → {ok, draft}∣{ok:false, error}` | Validate full Draft shape |
 | `draft-to-series-data.js` | `draftToSeriesData(draft) → dataJsonObject` | Strip review fields → data.json |
 | `append-to-registry.js` | `appendToRegistry(registry, {slug, name}) → registry` | Idempotent series.json append |
-| `render-series-index.js` | `renderSeriesIndex(name, {hasThemeCss?, hasThemeJs?, hasViewJs?}) → htmlString` | Template substitution for index.html; the flags include the `theme.css` `<link>` / `theme.js` module script (ADR-0017). Sniff them via `detectThemeLayers`, don't hand-roll |
+| `render-series-index.js` | `renderSeriesIndex(name, {hasThemeCss?, hasThemeJs?, hasViewJs?}) → htmlString` | Template substitution for index.html; the flags include the `theme.css` `<link>`, the `theme.js` module script (ADR-0017), and the `view.js` import that replaces the Paged layout (ADR-0019). Sniff them via `detectThemeLayers`, don't hand-roll |
 | `detect-theme-layers.js` | `detectThemeLayers(seriesDir) → {hasThemeCss, hasThemeJs, hasViewJs}` | The one home for sniffing a Series' optional theme layers; pass its result to `renderSeriesIndex` |
 | `flag-low-trust-source.js` | `hasOnlyLowTrustSources(sources) → boolean` | True if all sources match low-trust domains |
 | `render-draft-markdown.js` | `renderDraftMarkdown(draft) → string` | Draft → review Markdown, flagged Entries first |
@@ -108,7 +108,7 @@ For each entry found, return a JSON array of objects with these fields:
 - branch: "mainline" or "spinoff" — mainline if it's part of the core narrative, spinoff otherwise
 - releaseDate: "YYYY-MM-DD" or null if unknown
 - summary: 2-3 sentence plot/content summary
-- imageUrl: a URL to official cover art or a reliable image, or null if not confidently found. Never download images.
+- imageUrl: a URL to official cover art or a reliable image, or null if not confidently found. Never download images. A Fandom link (static.wikia.nocookie.net) needs its /revision/latest/scale-to-width-down/600 form; the full-size one can return a grey placeholder.
 - sources: array of 1+ URLs you used to verify this entry exists and get its details. Prefer authoritative sources (Wikipedia, official sites, established databases like IGDB/TMDB/GoodReads). Every entry MUST have at least one source URL.
 - confidence: "high" or "low" — use "low" if: only one weak source exists, the entry's existence is ambiguous, sources disagree on key facts, or the entry is obscure with limited coverage
 - confidenceReason: string explaining why confidence is low, or null if high

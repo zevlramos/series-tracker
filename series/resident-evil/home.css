@@ -134,7 +134,7 @@
 }
 
 /* The pencil ring is a circle uncovered by a sweeping conic mask */
-@property --sweep {
+@property --re-sweep {
   syntax: '<angle>';
   inherits: false;
   initial-value: 360deg;
@@ -147,7 +147,7 @@
   border: 2.5px solid var(--red);
   border-radius: 48% 55% 46% 58%;
   transform: rotate(-8deg);
-  mask: conic-gradient(from 20deg, #000 var(--sweep), transparent 0);
+  mask: conic-gradient(from 20deg, #000 var(--re-sweep), transparent 0);
   pointer-events: none;
 }
 
@@ -384,7 +384,7 @@
   @keyframes re-print { from { opacity: 0; transform: translate(3rem, -5rem) rotate(14deg); } }
   @keyframes re-stamp { from { opacity: 0; transform: rotate(-8deg) scale(2.2); } }
   @keyframes re-key { from { opacity: 0; transform: translateY(-3px) scale(1.4); } }
-  @keyframes re-ring { from { --sweep: 0deg; } }
+  @keyframes re-ring { from { --re-sweep: 0deg; } }
   @keyframes re-drop { from { opacity: 0; transform: translateY(-1rem) rotate(5deg) scale(1.08); } }
   @keyframes re-flicker {
     0%, 61%, 64%, 66%, 71%, 100% { opacity: 0; }

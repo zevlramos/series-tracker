@@ -25,11 +25,17 @@ function listPitches(root, slug) {
     .map(dir => ({ key: dir.slice(prefix.length), dir, path: resolve(root, dir) }));
 }
 
+// A pitch still being started may not have its name yet.
+function pitchName({ key, path }) {
+  const file = resolve(path, 'pitch.json');
+  return existsSync(file) ? readJson(file).name : key;
+}
+
 export function syncPitches(root, slug) {
   const source = resolve(root, slug, 'data.json');
   const { name } = readJson(source);
   const pitches = listPitches(root, slug)
-    .map(p => ({ ...p, name: readJson(resolve(p.path, 'pitch.json')).name }));
+    .map(p => ({ ...p, name: pitchName(p) }));
   for (const pitch of pitches) {
     copyFileSync(source, resolve(pitch.path, 'data.json'));
     const page = renderSeriesIndex(name, detectThemeLayers(pitch.path));
@@ -61,10 +67,11 @@ export function cleanPitches(root, slug) {
 }
 
 // Plain links that carry the hash along, so every pitch opens on the same
-// entry. No keys: the Shell and the pitch own those.
+// entry. The live page has no switcher to come back with, so it opens in a new
+// tab. No keys: the Shell and the pitch own those.
 function switcher(slug, pitches, current) {
   const links = [{ dir: slug, label: 'Current page' }, ...pitches.map(p => ({ dir: p.dir, label: `${p.key}: ${p.name}` }))]
-    .map(({ dir, label }) => `<a href="../${esc(dir)}/"${dir === current.dir ? ' aria-current="page"' : ''}>${esc(label)}</a>`)
+    .map(({ dir, label }) => `<a href="../${esc(dir)}/"${dir === current.dir ? ' aria-current="page"' : ''}${dir === slug ? ' target="_blank"' : ''}>${esc(label)}</a>`)
     .join('');
   return `  <details id="pitch-switcher">
     <summary>Pitch ${esc(current.key)}</summary>${links}

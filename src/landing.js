@@ -11,6 +11,10 @@ import { validateTheme } from '../pipeline/validate-theme.js';
 const SKIN_TIMEOUT_MS = 1500;
 // Sweeping across the marks should not request every cover on the way.
 const COVER_DELAY_MS = 120;
+// How long the previous cover stands in for a slow one.
+const COVER_WAIT_MS = 400;
+// Marks the pointer only passes over are not shown.
+const POINTER_SETTLE_MS = 60;
 
 export async function initLanding(root) {
   root.classList.add('landing');
@@ -107,9 +111,12 @@ function connectEntries(panel, { ordered, next }) {
   const resting = next ?? ordered.at(-1);
   let shown = null;
   let pinned = null;
+  let pointed = null;
+  let settling = 0;
   let slid = false;
 
   function show(entry) {
+    clearTimeout(settling);
     if (entry === shown) return;
     shown = entry;
     for (const el of panel.querySelectorAll('[data-entry]')) {
@@ -119,22 +126,31 @@ function connectEntries(panel, { ordered, next }) {
     panel.dispatchEvent(new Event('panel:select'));
   }
 
-  const rest = () => show(pinned ?? resting);
+  const rest = () => show(pointed ?? pinned ?? resting);
+  // On its way to a mark the pointer crosses others, which should not flash by.
+  function point(entry) {
+    pointed = entry;
+    clearTimeout(settling);
+    settling = setTimeout(rest, POINTER_SETTLE_MS);
+  }
   const entryAt = (target) => byId.get(target?.closest?.('[data-entry]')?.dataset.entry);
 
   panel.addEventListener('pointerover', (e) => {
     if (e.pointerType === 'touch') return;
     const entry = entryAt(e.target);
-    if (entry) show(entry);
     // Crossing the gap between two marks is not leaving the list.
-    else if (!e.target.closest('.marks, .panel-upcoming ol')) rest();
+    if (entry || !e.target.closest('.marks, .panel-upcoming ol')) point(entry);
   });
-  panel.addEventListener('pointerleave', rest);
+  panel.addEventListener('pointerleave', () => point(null));
   panel.addEventListener('focusin', (e) => {
     const entry = entryAt(e.target);
     if (entry && e.target.matches(':focus-visible')) show(entry);
   });
-  panel.addEventListener('focusout', rest);
+  panel.addEventListener('focusout', (e) => {
+    // Tab from a mark leads to its Entry's link, which has to stay put. Moving
+    // to another mark shows that one, with nothing in between.
+    if (!e.relatedTarget?.closest('.panel-detail, [data-entry]')) rest();
+  });
   panel.addEventListener('click', (e) => {
     const entry = entryAt(e.target);
     if (!entry) return;
@@ -275,28 +291,48 @@ function upcomingHtml({ upcoming }) {
     </div>`;
 }
 
-// The blank cover goes in first, so a missing, broken or slow image needs no
-// handling: the real one only replaces it after it has loaded.
-function showCover(panel, container, entry) {
-  clearTimeout(container.pending);
-  container.innerHTML = `
-    <div class="cover-blank">
-      <span class="cover-blank-title">${esc(entry.title)}</span>
-      <span class="cover-blank-medium">${esc(mediumLabel(entry.medium))}</span>
-    </div>`;
-  const blank = container.firstElementChild;
+const loadedCovers = new WeakMap(); // Entry -> its <img>
 
+// The previous cover stays until the new one has loaded. A missing, broken or
+// slow image gets the blank cover instead.
+function showCover(panel, container, entry) {
+  clearTimeout(container.loading);
+  clearTimeout(container.blanking);
+  container.entry = entry;
+  const place = (cover) => {
+    // Another Entry may have been picked while this one loaded.
+    if (container.entry !== entry) return;
+    clearTimeout(container.blanking);
+    container.replaceChildren(cover);
+  };
+  const placeBlank = () => place(blankCover(entry));
+
+  const loaded = loadedCovers.get(entry);
+  if (loaded) return place(loaded);
   const src = resolveImage(entry);
+  if (!src || !container.firstChild) placeBlank();
+  else container.blanking = setTimeout(placeBlank, COVER_WAIT_MS);
   if (!src) return;
-  container.pending = setTimeout(() => {
+
+  container.loading = setTimeout(() => {
     const img = new Image();
     img.className = 'cover-img';
     img.alt = '';
-    // Some cover hosts refuse images requested from other sites.
-    img.referrerPolicy = 'no-referrer';
-    // `blank` is gone if another Entry was picked while this one loaded.
-    img.onload = () => blank.isConnected && blank.replaceWith(img);
+    img.onload = () => {
+      loadedCovers.set(entry, img);
+      place(img);
+    };
+    img.onerror = placeBlank;
     // A local `image` path is relative to the Series directory.
     img.src = new URL(src, new URL(`series/${panel.dataset.series}/`, document.baseURI));
   }, COVER_DELAY_MS);
+}
+
+function blankCover(entry) {
+  const blank = document.createElement('div');
+  blank.className = 'cover-blank';
+  blank.innerHTML = `
+    <span class="cover-blank-title">${esc(entry.title)}</span>
+    <span class="cover-blank-medium">${esc(mediumLabel(entry.medium))}</span>`;
+  return blank;
 }

@@ -1,6 +1,6 @@
 import { reducedMotion } from '../../src/modules/reduced-motion.js';
-import { countDone } from '../../src/modules/status.js';
-import { planFloors, pointAt } from './floorplan.js';
+import { countDone, verbFor } from '../../src/modules/status.js';
+import { planFloors, pointAt, weightOf } from './floorplan.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const PAD = 4;
@@ -11,9 +11,6 @@ const svg = (tag, attrs = {}, cls) => {
   if (cls) el.setAttribute('class', cls);
   return el;
 };
-
-// Mainline games are the big rooms, side stories the closets.
-const weightOf = e => (e.branch === 'mainline' ? (e.medium === 'game' ? 2.3 : 1.6) : 1);
 
 // The map: red rooms still have something in them, blue rooms are cleared. The
 // marker walks from door to door to whichever room it is sent to.
@@ -40,6 +37,21 @@ export function createMap(host, { onPreview }) {
   let heading = 90;
   let visible = true;
   let drawn = '';
+  let standalone = false;
+
+  // Beside the list the map repeats it, so it is hidden from assistive tech and
+  // Tab. As a sheet it covers the list, and has to stand on its own.
+  function setStandalone(next) {
+    if (next === standalone) return;
+    standalone = next;
+    if (next) root.removeAttribute('aria-hidden');
+    else root.setAttribute('aria-hidden', 'true');
+    for (const { id } of model?.entries ?? []) {
+      const a = rooms.get(id);
+      a?.setAttribute('tabindex', next ? 0 : -1);
+      if (a && next) layers.rooms.append(a); // Tab follows the current order
+    }
+  }
 
   function roomFor(entry) {
     let a = rooms.get(entry.id);
@@ -79,6 +91,7 @@ export function createMap(host, { onPreview }) {
       const entry = model.entries[i];
       const a = roomFor(entry);
       a.setAttribute('href', model.href(entry.id));
+      a.setAttribute('aria-label', `${i + 1}. ${entry.title}, ${verbFor(entry.medium, entry.status)}`);
       a.classList.toggle('is-done', Boolean(entry.status));
       a.classList.toggle('is-side', entry.branch !== 'mainline');
       const [rect, text] = a.children;
@@ -148,6 +161,7 @@ export function createMap(host, { onPreview }) {
       near = rooms.get(id);
       near?.classList.add('is-near');
     },
+    setStandalone,
     setVisible(next) {
       visible = next;
       layout();

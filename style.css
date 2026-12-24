@@ -51,6 +51,11 @@ body {
   background: var(--background, var(--bg));
 }
 
+/* A theme places this in its own header */
+.series-home {
+  color: inherit;
+}
+
 .series-header h1 {
   font-family: var(--font-heading);
   font-size: 2rem;
@@ -581,7 +586,8 @@ html.frame-pinned .viewport {
 .detail-title {
   font-size: 1.3rem;
   line-height: 1.2;
-  margin: 0.15rem 0 0.35rem;
+  margin: 0.15rem 0;
+  padding-bottom: 0.2em; /* room for the underline, which overflow would clip */
   text-wrap: balance;
 }
 
@@ -600,7 +606,7 @@ html.frame-pinned .viewport {
 
 /* Covers come as box art, posters, squares and wide store banners, so the
    slot is fixed and the image keeps its own shape inside it. */
-.cover {
+.panel .cover {
   height: 11rem;
   display: flex;
   align-items: center;
@@ -675,7 +681,7 @@ html.frame-pinned .viewport {
     gap: 0.9rem;
   }
 
-  .cover {
+  .panel .cover {
     height: 9rem;
   }
 

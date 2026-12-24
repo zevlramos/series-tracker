@@ -15,9 +15,9 @@ export function coverSources(src) {
   return steam ? [`https://cdn.cloudflare.steamstatic.com/steam/apps/${steam[1]}/library_600x900.jpg`, src] : [src];
 }
 
-export function createCover({ src, medium, label, back }) {
+export function createCover({ src, medium, label, back, done }) {
   const el = document.createElement('div');
-  el.className = 'cover';
+  el.className = `cover${done ? ' is-done' : ''}`;
   el.innerHTML = `
     <div class="cover-stage">
       <div class="cover-box">

@@ -51,7 +51,7 @@ First use the two pages above in the browser, and read their `theme.css` and `vi
 
 Draft **3** theses (cap 5) with the template in REFERENCE.md. Start each from something a fan
 remembers **using**: a map screen, a save room, an inventory, a radio. Name that one
-**metaphor**, then say what the list becomes, what an entry becomes, and how the reader moves
+**metaphor**, then say what the list becomes, what an Entry becomes, and how the reader moves
 between them. Materials and colors follow from it.
 
 - **Diverge.** Theses differ in metaphor *and* in how you move through them. If two would feel
@@ -77,7 +77,7 @@ Each approved thesis is a folder, `series/<slug>-pitch-<key>/` (key `a`, `b`, `c
 | `view.js` | A page structure of its own, in place of Paged (contract: ADR-0019) |
 
 Pick the structure from the metaphor: Paged when the metaphor already is a list with a page
-per entry, `view.js` when it is anything else. A pitch has `theme.js` or `view.js`, not both.
+per Entry, `view.js` when it is anything else. A pitch has `theme.js` or `view.js`, not both.
 Split a large `view.js` into modules beside it. [REFERENCE.md](REFERENCE.md) has the **craft
 rules** and a skeleton for each.
 
@@ -86,7 +86,7 @@ node pipeline/theme-pitches.js sync <slug>   # after adding a pitch or a layer
 ```
 
 This copies in the live data, writes each index page with a switcher, and prints the paths.
-Try every pitch in the browser at desktop and phone width, list and entry, before showing it.
+Try every pitch in the browser at desktop and phone width, list and Entry, before showing it.
 
 ### 4. Pitch and decide
 
@@ -103,7 +103,8 @@ answer, commit the pitches on the working branch; shipping and refusing both del
 ### 5. Ship the winner
 
 1. `node pipeline/theme-pitches.js ship <slug> <key>` replaces the theme layers, regenerates
-   `index.html` and deletes the pitches. Remove any helper modules only the old page used.
+   `index.html` and deletes the pitches. Remove any helper modules only the old page used,
+   with their tests.
 2. Build the **home panel** from the same metaphor: `home.css`, and `home.js` for behavior
    (contract: ADR-0021). Include how the reader leaves the home page for this Series.
 3. Run `/simplify`, then pass every line of the **ship checks** in REFERENCE.md, and `npm test`.

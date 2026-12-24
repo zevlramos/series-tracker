@@ -5,10 +5,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Saira:wdth,wght@50..100,400..700&display=swap');
 
 :root {
-  --ink: #0e1214;
+  --ink: var(--bg);
   --panel: #141a1d;
   --line: #2b3539;
-  --text: #d8dad2;
   --quiet: #96a09f;
   --wall: #b9bdb2;
   --left: #7c2f28;
@@ -17,7 +16,7 @@
   --clear: #2a5f80;
   --clear-side: #1f465e;
   --clear-text: #86bddc;
-  --goal: #e0a63a;
+  --goal: var(--accent);
   --paper: #d9d3bf;
   --note: 'Courier Prime', 'Courier New', monospace;
   color-scheme: dark;
@@ -51,7 +50,7 @@ body {
 }
 
 :where(#app) :focus-visible {
-  outline: 2px solid var(--goal);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -90,25 +89,28 @@ body {
 .series-header {
   position: static;
   background: none;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: 0.2rem 1.2rem;
 }
 
-.home {
-  grid-column: 1 / -1;
-  justify-self: start;
+.series-home {
+  margin-right: 100%;
+  white-space: nowrap;
   font-size: 0.875rem;
   color: var(--quiet);
   text-underline-offset: 0.25em;
 }
 
-.home:hover {
+.series-home:hover {
   color: var(--text);
 }
 
+/* A fallback font is much wider than Saira: the monitor then drops to its own
+   line, and the name wraps if it has to. */
 .series-header h1 {
+  flex: 1 1 auto;
   margin: 0;
   color: var(--text);
   font-size: clamp(2.5rem, 4.3vw, 3.9rem);
@@ -116,7 +118,6 @@ body {
   font-stretch: 50%;
   line-height: 0.95;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .vitals {
@@ -126,7 +127,7 @@ body {
 }
 
 .vitals[data-condition='danger'] { --vital: #ee6a5b; }
-.vitals[data-condition='caution'] { --vital: var(--goal); }
+.vitals[data-condition='caution'] { --vital: #dfd552; }
 .vitals[data-condition='fine'] { --vital: #79c07a; }
 
 .monitor {
@@ -284,13 +285,13 @@ body {
   display: grid;
   gap: 0.15rem;
   padding: 1rem 1.2rem 1.1rem;
-  border: 1px solid #e0a63a66;
+  border: 1px solid color-mix(in srgb, var(--goal) 40%, transparent);
   border-left: 5px solid var(--goal);
   text-decoration: none;
   transition: background 0.2s;
 }
 
-a.objective:hover { background: #e0a63a14; }
+a.objective:hover { background: color-mix(in srgb, var(--goal) 8%, transparent); }
 
 .objective-label {
   color: var(--goal);
@@ -387,6 +388,9 @@ a.objective:hover { background: #e0a63a14; }
 [data-branch='spinoff'] > .chip { background: var(--left-side); }
 .is-done > .chip { background: var(--clear); }
 .is-done[data-branch='spinoff'] > .chip { background: var(--clear-side); }
+/* The objective is an unfinished room ringed in amber, as on the map. */
+.is-next > .chip,
+.entry-status.is-next::before { box-shadow: 0 0 0 2px var(--goal); }
 
 .toc-entry:hover .chip,
 .doors a:hover .chip { transform: scale(1.12); }
@@ -495,7 +499,7 @@ a.objective:hover { background: #e0a63a14; }
   margin-bottom: 0.35rem;
   font-size: 1rem;
   font-weight: 400;
-  color: #8e2b25;
+  color: #5a5444;
 }
 
 .entry-reason {
@@ -660,7 +664,7 @@ a.objective:hover { background: #e0a63a14; }
   display: grid;
   align-content: end;
   padding: 1.1rem;
-  background: linear-gradient(160deg, #5f2822, #2a1613 75%);
+  background: linear-gradient(160deg, var(--left-side), color-mix(in srgb, var(--left-side) 45%, #000) 75%);
   border: 1px solid #ffffff26;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
   font-weight: 700;
@@ -669,6 +673,7 @@ a.objective:hover { background: #e0a63a14; }
   overflow-wrap: anywhere;
 }
 
+.is-done > .cover-stage .cover-label { background-image: linear-gradient(160deg, var(--clear-side), color-mix(in srgb, var(--clear-side) 45%, #000) 75%); }
 .has-cover .cover-label { display: none; }
 
 .cover-sheen {
@@ -905,7 +910,8 @@ a.objective:hover { background: #e0a63a14; }
   .doors a { min-height: 56px; }
 }
 
-@media (max-width: 680px) {
+/* No room for the cover beside the text: phones, and beside the map */
+@media (max-width: 680px), (min-width: 900px) and (max-width: 1199px) {
   .entry-page {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 0.8rem;

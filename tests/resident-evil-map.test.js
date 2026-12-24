@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sortEntries, visibleEntries } from '../src/modules/sort-engine.js';
 import { sectionsFor, RECOMMENDED } from '../series/resident-evil/sections.js';
-import { planFloors, pointAt } from '../series/resident-evil/floorplan.js';
+import { planFloors, pointAt, weightOf } from '../series/resident-evil/floorplan.js';
 
 const data = JSON.parse(readFileSync(new URL('../series/resident-evil/data.json', import.meta.url)));
 const entries = visibleEntries(data.entries);
 const ORDERS = ['recommended', 'release', 'chronological'];
 
 const plan = (order, w, h) => planFloors(sectionsFor(sortEntries(entries, order), order).map(s => ({
-  rooms: s.entries.map(e => ({ id: e.id, weight: e.branch === 'mainline' ? 2 : 1 }))
+  rooms: s.entries.map(e => ({ id: e.id, weight: weightOf(e) }))
 })), w, h);
 
 describe('Resident Evil map', () => {
