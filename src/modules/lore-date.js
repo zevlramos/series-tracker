@@ -61,8 +61,10 @@ export function formatLoreDate(s) {
   const parsed = parseLoreDate(s);
   if (parsed === null) return null;
 
-  const { year, month, day, precision } = parsed;
-  if (precision === 'year') return String(year);
+  const { month, day, precision } = parsed;
+  // In-universe calendars write early years in full: 0007, not 7.
+  const year = String(parsed.year).padStart(4, '0');
+  if (precision === 'year') return year;
 
   const monthName = MONTH_NAMES[month - 1];
   if (precision === 'month') return `${monthName} ${year}`;

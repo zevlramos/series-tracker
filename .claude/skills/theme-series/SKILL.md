@@ -132,3 +132,5 @@ all first-class:
 - **Pinned frame is a knob, not a recipe (ADR-0018)** — for a "chrome pinned to the
   viewport, content scrolls inside" design, set `frame: "pinned"` in `theme.json` and
   `--frame-inset` in `theme.css`. Never hand-roll the scroll containers in `theme.css`.
+- **The jump index can be a menu (ADR-0020)** — for a long list, set
+  `jumpIndex: "menu"` in `theme.json` and skin `.jump-menu*` in `theme.css`.

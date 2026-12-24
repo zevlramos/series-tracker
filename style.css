@@ -164,6 +164,79 @@ body {
   font-weight: 600;
 }
 
+/* Jump menu (opt-in via theme.json jumpIndex: "menu"): a toggle naming the
+   current entry, and the list as a popover. The contents page is already the
+   list, so the menu only shows on an entry. */
+[data-view='toc'] .jump-menu {
+  display: none;
+}
+
+.jump-menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 0.25rem;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jump-menu-count {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.jump-menu-current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jump-menu-toggle::after {
+  content: '';
+  border: 0.42rem solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+
+.jump-menu-list {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: 78dvh;
+  margin: auto;
+  padding: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 0.25rem;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.jump-menu-list::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.jump-menu-link {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.jump-menu-link[aria-current] {
+  color: var(--accent);
+}
+
 /* Entry page */
 .entry-page {
   background: var(--surface);
@@ -787,8 +860,10 @@ html.frame-pinned .viewport {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
