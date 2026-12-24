@@ -1,26 +1,26 @@
 import { parseSeries } from './modules/parse-series.js';
-import { Pager } from './modules/pager.js';
 import { availableSorts, sortEntries, visibleEntries } from './modules/sort-engine.js';
 import { presentEntry } from './modules/present-entry.js';
 import { themeToCssVars } from './modules/theme-mapper.js';
 import { validateTheme } from '../pipeline/validate-theme.js';
 import { buildJumpMenu, updateJumpMenu } from './modules/jump-menu.js';
 import { esc } from './modules/escape.js';
+import { reducedMotion } from './modules/reduced-motion.js';
+import { countDone } from './modules/status.js';
 import { parseRoute, buildRoute, resolveRoute } from './modules/route.js';
 
 const REPO_COORDS = { owner: 'zevlramos', repo: 'series-tracker', branch: 'main' };
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// `createView` is a Series' own view.js (ADR-0019). The Shell keeps the data,
+// `loadView` imports a Series' own view.js (ADR-0019). The Shell keeps the data,
 // the URL, history, keys, focus and scroll; the view only draws. Without one,
 // the Shell draws the Paged layout itself.
-export async function initShell(root, seriesPath, { createView } = {}) {
+export async function initShell(root, seriesPath, { loadView } = {}) {
   root.innerHTML = '<p class="loading">Loading…</p>';
 
-  const [dataResult, themeResult] = await Promise.all([
+  const [dataResult, themeResult, viewModule] = await Promise.all([
     fetchJson(`${seriesPath}/data.json`),
-    fetchJson(`${seriesPath}/theme.json`).catch(() => null)
+    fetchJson(`${seriesPath}/theme.json`).catch(() => null),
+    loadView?.().catch(reportView)
   ]);
 
   if (!dataResult.ok) {
@@ -82,21 +82,13 @@ export async function initShell(root, seriesPath, { createView } = {}) {
     go: route => { location.hash = buildRoute(route); }
   };
 
-  let view = null;
-  if (createView) {
-    root.innerHTML = '';
-    try {
-      view = createView(root, ctx);
-    } catch (err) {
-      console.error('view.js failed, using the standard layout:', err);
-    }
-  }
-  if (!view) {
-    root.innerHTML = '';
-    view = createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu });
-  }
-
   let state = null;
+  let view = null;
+  const mount = (create) => {
+    root.innerHTML = '';
+    view = create(root, ctx);
+  };
+  const mountPaged = () => mount(() => createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }));
   // List scroll offsets survive opening an entry, Back, and a refresh.
   const scrollKey = order => `scroll:${location.pathname}:${order}`;
   const scroller = () => view.scroller ?? document.scrollingElement;
@@ -181,7 +173,26 @@ export async function initShell(root, seriesPath, { createView } = {}) {
     e.preventDefault();
   });
 
+  if (viewModule) {
+    try {
+      mount(viewModule.createView);
+      update();
+      return;
+    } catch (err) {
+      reportView(err);
+      state = null;
+    }
+  }
+  if (loadView) {
+    // The Series' theme.css styles its own view's markup, not this one's.
+    document.querySelector('link[href="theme.css"]')?.remove();
+  }
+  mountPaged();
   update();
+}
+
+function reportView(err) {
+  console.error('view.js failed, using the standard layout:', err);
 }
 
 // The Paged layout: a contents list, one entry per page, and a jump index (a
@@ -197,8 +208,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
     ? { build: buildJumpMenu, update: updateJumpMenu, scroller: nav => nav.querySelector('.jump-menu-list') }
     : { build: buildBookmarkBar, update: updateBookmarkBar, scroller: bar => bar };
 
-  let pager = null;
-  let order = null;
+  let state = null;
 
   const header = document.createElement('header');
   header.className = 'series-header';
@@ -219,7 +229,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
 
   let sortBar = null;
   if (sorts.length > 1) {
-    sortBar = buildSortBar(sorts, mode => ctx.go({ entryId: pager.current()?.id, order: mode }));
+    sortBar = buildSortBar(sorts, mode => ctx.go({ entryId: state.entry?.id, order: mode }));
     root.appendChild(sortBar);
   }
 
@@ -236,25 +246,21 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   const bookmarkBar = () => bookmarkContainer.firstElementChild;
   const syncBookmarks = () => {
     const bar = bookmarkBar();
-    if (bar) jumpIndex.update(bar, pager);
+    if (bar) jumpIndex.update(bar, state);
   };
 
-  function setOrder(state) {
-    order = state.order;
-    // The Pager holds the position; the URL decides it. Its buttons go through
-    // `go`, so every move is a history entry.
-    pager = new Pager(state.entries);
+  const go = entryId => ctx.go({ entryId, order: state.order });
+  const href = entryId => ctx.href({ entryId, order: state.order });
+
+  function showOrder() {
     sortBar?.querySelectorAll('.sort-btn').forEach(btn => {
-      const active = btn.dataset.sortMode === order;
+      const active = btn.dataset.sortMode === state.order;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
     bookmarkContainer.innerHTML = '';
-    bookmarkContainer.appendChild(jumpIndex.build(pager, href));
+    bookmarkContainer.appendChild(jumpIndex.build(state, href));
   }
-
-  const go = entryId => ctx.go({ entryId, order });
-  const href = entryId => ctx.href({ entryId, order });
 
   function flipDir(prev, cur) {
     if (!prev || (prev.mode === cur.mode && prev.index === cur.index)) return null;
@@ -264,17 +270,13 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   }
 
   function renderContent() {
-    if (pager.state.mode === 'toc') {
-      renderTOC(viewport, ctx, pager, order);
-    } else {
-      renderPage(viewport, ctx, pager, go);
-    }
+    if (state.mode === 'toc') renderTOC(viewport, ctx, state, href);
+    else renderPage(viewport, ctx, state, go);
   }
 
-  function render(state, prev) {
-    if (state.order !== order) setOrder(state);
-    if (state.mode === 'toc') pager.toTOC();
-    else pager.jumpTo(state.entry.id);
+  function render(next, prev) {
+    state = next;
+    if (state.order !== prev?.order) showOrder();
 
     const dir = pageTurn3d && !reducedMotion() ? flipDir(prev, state) : null;
 
@@ -379,7 +381,7 @@ function applyTheme(theme) {
 }
 
 function updateProgress(el, series) {
-  const done = series.entries.filter(e => e.status).length;
+  const done = countDone(series.entries);
   const total = series.entries.length;
   el.textContent = `${done} / ${total} completed`;
   el.dataset.done = done;
@@ -407,7 +409,7 @@ function buildSortBar(sorts, onSort) {
 }
 
 // `href(entryId)` links to an entry in the current order; no id means contents.
-function buildBookmarkBar(pager, href) {
+function buildBookmarkBar({ entries }, href) {
   const nav = document.createElement('nav');
   nav.className = 'bookmark-bar';
   nav.setAttribute('aria-label', 'Entries');
@@ -418,7 +420,7 @@ function buildBookmarkBar(pager, href) {
   tocTab.textContent = 'Contents';
   nav.appendChild(tocTab);
 
-  for (const entry of pager.entries) {
+  for (const entry of entries) {
     const tab = document.createElement('a');
     tab.href = href(entry.id);
     tab.className = 'bookmark-tab';
@@ -442,19 +444,14 @@ function toPixelDelta(e, target) {
   return e.deltaY;
 }
 
-function updateBookmarkBar(bar, pager) {
-  const state = pager.state;
+function updateBookmarkBar(bar, { mode, entry }) {
   for (const tab of bar.querySelectorAll('.bookmark-tab')) {
     tab.classList.remove('active');
     tab.removeAttribute('aria-current');
   }
   let activeTab = null;
-  if (state.mode === 'toc') {
-    activeTab = bar.querySelector('.bookmark-toc');
-  } else {
-    const entry = pager.current();
-    if (entry) activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
-  }
+  if (mode === 'toc') activeTab = bar.querySelector('.bookmark-toc');
+  else activeTab = bar.querySelector(`[data-entry-id="${CSS.escape(entry.id)}"]`);
   if (activeTab) {
     activeTab.classList.add('active');
     activeTab.setAttribute('aria-current', 'true');
@@ -465,7 +462,7 @@ function updateBookmarkBar(bar, pager) {
   }
 }
 
-function renderTOC(container, ctx, pager, order) {
+function renderTOC(container, ctx, { entries }, href) {
   container.innerHTML = '';
 
   const hero = document.createElement('div');
@@ -475,7 +472,7 @@ function renderTOC(container, ctx, pager, order) {
   const list = document.createElement('ol');
   list.className = 'toc-list';
 
-  for (const entry of pager.entries) {
+  for (const entry of entries) {
     const view = ctx.present(entry);
     const li = document.createElement('li');
     li.className = 'toc-entry' + (view.statusDone ? ' done' : '');
@@ -487,7 +484,7 @@ function renderTOC(container, ctx, pager, order) {
     if (view.loreDateLabel) li.dataset.loreDate = view.loreDateLabel;
     li.innerHTML = `
       <div class="toc-entry-main">
-        <a class="toc-title" href="${esc(ctx.href({ entryId: view.id, order }))}">${esc(view.title)}</a>
+        <a class="toc-title" href="${esc(href(view.id))}">${esc(view.title)}</a>
         <span class="toc-reason">${esc(view.recommendedReason)}</span>
       </div>
       <div class="toc-entry-meta">
@@ -501,10 +498,7 @@ function renderTOC(container, ctx, pager, order) {
   container.appendChild(list);
 }
 
-function renderPage(container, ctx, pager, go) {
-  const entry = pager.current();
-  if (!entry) return;
-
+function renderPage(container, ctx, { entry, entries, index }, go) {
   const view = ctx.present(entry);
 
   const page = document.createElement('article');
@@ -543,8 +537,6 @@ function renderPage(container, ctx, pager, go) {
 
   const nav = document.createElement('div');
   nav.className = 'page-nav';
-
-  const { entries, state: { index } } = pager;
 
   const prevBtn = document.createElement('button');
   prevBtn.className = 'page-nav-btn prev';

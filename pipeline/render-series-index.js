@@ -4,8 +4,7 @@ export function renderSeriesIndex(name, { hasThemeCss = false, hasThemeJs = fals
   const safe = esc(name);
   const themeCssLink = hasThemeCss ? '\n  <link rel="stylesheet" href="theme.css">' : '';
   const themeJsScript = hasThemeJs ? '\n  <script type="module" src="theme.js"></script>' : '';
-  const viewImport = hasViewJs ? "\n    import { createView } from './view.js';" : '';
-  const viewArg = hasViewJs ? ', { createView }' : '';
+  const viewArg = hasViewJs ? ", { loadView: () => import('./view.js') }" : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +16,7 @@ export function renderSeriesIndex(name, { hasThemeCss = false, hasThemeJs = fals
 <body>
   <div id="app"></div>
   <script type="module">
-    import { initShell } from '../../src/shell.js';${viewImport}
+    import { initShell } from '../../src/shell.js';
     initShell(document.getElementById('app'), '.'${viewArg});
   </script>${themeJsScript}
 </body>

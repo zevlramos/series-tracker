@@ -5,7 +5,7 @@
 // show .jump-menu-list permanently and hide the toggle.
 
 // `href(entryId)` links to an entry in the current order.
-export function buildJumpMenu(pager, href) {
+export function buildJumpMenu({ entries }, href) {
   const nav = document.createElement('nav');
   nav.className = 'jump-menu';
   nav.setAttribute('aria-label', 'Entries');
@@ -20,7 +20,7 @@ export function buildJumpMenu(pager, href) {
   toggle.popoverTargetElement = list;
   toggle.innerHTML = '<span class="jump-menu-count"></span><span class="jump-menu-current"></span>';
 
-  for (const entry of pager.entries) {
+  for (const entry of entries) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'jump-menu-link' + (entry.status ? ' done' : '');
@@ -54,12 +54,11 @@ export function buildJumpMenu(pager, href) {
   return nav;
 }
 
-export function updateJumpMenu(nav, pager) {
+export function updateJumpMenu(nav, { entries, index, entry }) {
   const list = nav.querySelector('.jump-menu-list');
-  const entry = pager.current();
 
   nav.querySelector('.jump-menu-count').textContent =
-    entry ? `${pager.state.index + 1} / ${pager.entries.length}` : '';
+    entry ? `${index + 1} / ${entries.length}` : '';
   nav.querySelector('.jump-menu-current').textContent = entry ? entry.title : 'Contents';
 
   for (const link of list.querySelectorAll('.jump-menu-link')) {

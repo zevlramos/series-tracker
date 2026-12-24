@@ -1,0 +1,31 @@
+name: Screenshots
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  before-after:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: after
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: |
+          cp after/tools/screenshots.mjs shots.mjs
+          python3 -m http.server 8001 --directory before &
+          python3 -m http.server 8002 --directory after &
+          sleep 2
+          node shots.mjs http://localhost:8001 out/before
+          node shots.mjs http://localhost:8002 out/after
+      - uses: actions/upload-artifact@v4
+        with:
+          name: before-after-screenshots
+          path: out
