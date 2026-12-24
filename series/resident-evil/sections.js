@@ -14,7 +14,7 @@ export const RECOMMENDED = [
 ];
 
 // In-universe areas start at a lore date.
-const TIMELINE = [
+const CHRONOLOGICAL = [
   ['', 'Before the mansion'],
   ['1998-07', 'Arklay Mountains, July 1998'],
   ['1998-08', 'Raccoon City, autumn 1998'],
@@ -27,7 +27,7 @@ const TIMELINE = [
 const RELEASE_STARTS = ['', '2002', '2008', '2013', '2018'];
 
 export function sectionsFor(entries, order) {
-  if (order === 'chronological') return byTimeline(entries);
+  if (order === 'chronological') return byLoreDate(entries);
   if (order === 'release') return byRelease(entries);
   return byAnchor(entries);
 }
@@ -37,13 +37,13 @@ function byAnchor(entries) {
   return collect(entries, (entry, current) => names.get(entry.id) ?? current ?? RECOMMENDED[0][1]);
 }
 
-function byTimeline(entries) {
+function byLoreDate(entries) {
   let reached = 0;
   return collect(entries, (entry) => {
     if (!entry.loreDate) return 'Undated';
     // A vague date ("1998") can sit after a precise one, so areas only advance.
-    reached = Math.max(reached, lastStart(TIMELINE.map(([from]) => from), entry.loreDate));
-    return TIMELINE[reached][1];
+    reached = Math.max(reached, lastStart(CHRONOLOGICAL.map(([from]) => from), entry.loreDate));
+    return CHRONOLOGICAL[reached][1];
   });
 }
 

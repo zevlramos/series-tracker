@@ -6,6 +6,9 @@ const LABEL_H = 17;
 const FLOOR_GAP = 9;
 const MIN_FLOOR_H = 24;
 
+// Mainline games are the big rooms, side stories the closets.
+export const weightOf = e => (e.branch === 'mainline' ? (e.medium === 'game' ? 2.3 : 1.6) : 1);
+
 export function planFloors(sections, width, height) {
   const floors = [];
   const rooms = [];
