@@ -43,7 +43,7 @@ The optional per-Series CSS the Shell loads on top of the **Visual tokens**, car
 The optional per-Series ES module the Series' index loads after the Shell bootstrap, carrying series-specific ambient behavior (decoration, atmosphere, motion reacting to the Shell's `shell:render` event) that CSS can't express. It lives under a progressive-enhancement contract — enhance only, never own; the Series must remain fully usable with the file deleted. Structure and navigation still belong to **Layout Modes**. Full contract in [[0017-per-series-theme-js-progressive-enhancement]].
 
 **Home panel**:
-One Series' section on the home page: its progress, what is next in **Recommended order**, and a mark per visible Entry. The structure is shared (`src/landing.js`); a Series may dress it with an optional `home.css` and add behavior with an optional `home.js`. See [[0019-home-panel-per-series-layers]].
+One Series' section on the home page: its progress, what is next in **Recommended order**, and a mark per visible Entry. The structure is shared (`src/landing.js`); a Series may dress it with an optional `home.css` and add behavior with an optional `home.js`. See [[0020-home-panel-per-series-layers]].
 _Avoid_: Card, Tile.
 
 **Layout Mode**:
