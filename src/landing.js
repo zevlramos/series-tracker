@@ -2,21 +2,10 @@ import { parseSeries } from './modules/parse-series.js';
 import { resolveImage } from './modules/resolve-image.js';
 import { summarizeProgress } from './modules/series-progress.js';
 import { verbFor } from './modules/status.js';
+import { mediumLabel } from './modules/medium-label.js';
 import { themeToCssVars } from './modules/theme-mapper.js';
 import { esc } from './modules/escape.js';
-
-// [one, many]
-const MEDIUM_LABELS = {
-  game: ['Game', 'Games'],
-  novel: ['Novel', 'Novels'],
-  comic: ['Comic', 'Comics'],
-  film: ['Film', 'Films'],
-  show: ['Show', 'Shows'],
-  stagePlay: ['Stage play', 'Stage plays'],
-  podcast: ['Podcast', 'Podcasts'],
-  audio: ['Audio', 'Audio'],
-  video: ['Video', 'Videos'],
-};
+import { validateTheme } from '../pipeline/validate-theme.js';
 
 // A slow font host must not hold the page back.
 const SKIN_TIMEOUT_MS = 1500;
@@ -62,7 +51,7 @@ async function buildPanel({ slug, name }) {
       console.warn(`Could not load ${slug}:`, err.message);
       return null;
     }),
-    fetchText(`${base}/theme.json`).then(JSON.parse).catch(() => null),
+    loadTheme(base).catch(() => null),
     loadSkin(`${base}/home.css`),
   ]);
 
@@ -100,8 +89,13 @@ function startPanel(panel) {
 
   // home.js is optional and only ever decorates (the ADR-0017 contract).
   import(`../series/${encodeURIComponent(panel.dataset.series)}/home.js`)
-    .then(({ enhance }) => enhance(panel))
-    .catch((err) => console.info(`No home.js for ${panel.dataset.series}:`, err.message));
+    .then(({ enhance }) => {
+      try {
+        enhance(panel);
+      } catch (err) {
+        console.error(`home.js failed for ${panel.dataset.series}:`, err);
+      }
+    }, () => {});
 }
 
 // Every mark and upcoming row stands for an Entry. Pointing at one, or moving
@@ -116,13 +110,12 @@ function connectEntries(panel, { ordered, next }) {
 
   function show(entry) {
     if (entry === shown) return;
-    const first = shown === null;
     shown = entry;
     for (const el of panel.querySelectorAll('[data-entry]')) {
       el.classList.toggle('selected', el.dataset.entry === entry.id && entry !== resting);
     }
     fillDetail(panel, entry, entry === next);
-    if (!first) panel.dispatchEvent(new CustomEvent('panel:select', { detail: { entry } }));
+    panel.dispatchEvent(new Event('panel:select'));
   }
 
   const rest = () => show(pinned ?? resting);
@@ -132,7 +125,8 @@ function connectEntries(panel, { ordered, next }) {
     if (e.pointerType === 'touch') return;
     const entry = entryAt(e.target);
     if (entry) show(entry);
-    else rest();
+    // Crossing the gap between two marks is not leaving the list.
+    else if (!e.target.closest('.marks, .panel-upcoming ol')) rest();
   });
   panel.addEventListener('pointerleave', rest);
   panel.addEventListener('focusin', (e) => {
@@ -142,8 +136,9 @@ function connectEntries(panel, { ordered, next }) {
   panel.addEventListener('focusout', rest);
   panel.addEventListener('click', (e) => {
     const entry = entryAt(e.target);
-    if (entry) pinned = entry === pinned ? null : entry;
-    if (entry) show(entry);
+    if (!entry) return;
+    pinned = entry === pinned ? null : entry;
+    show(entry);
   });
   document.addEventListener('pointerdown', (e) => {
     // The detail area holds the link to the pinned Entry, so using it keeps the pin.
@@ -176,6 +171,11 @@ function connectEntries(panel, { ordered, next }) {
   show(resting);
 }
 
+async function loadTheme(base) {
+  const theme = JSON.parse(await fetchText(`${base}/theme.json`));
+  return validateTheme(theme).ok ? theme : null;
+}
+
 async function loadSummary(base) {
   const result = parseSeries(await fetchText(`${base}/data.json`));
   if (!result.ok) throw new Error(result.error);
@@ -192,11 +192,6 @@ function loadSkin(href) {
     setTimeout(resolve, SKIN_TIMEOUT_MS);
     document.head.appendChild(link);
   });
-}
-
-function mediumLabel(medium, count = 1) {
-  const labels = MEDIUM_LABELS[medium] ?? [medium, medium];
-  return labels[count === 1 ? 0 : 1];
 }
 
 function progressHtml({ ordered, done, total, media, next }) {
@@ -242,17 +237,18 @@ function fillDetail(panel, entry, isNext) {
 
   const year = entry.releaseDate?.slice(0, 4);
   // Many titles already end in their year; don't print it twice.
-  const facts = [`No. ${entry.recommendedOrder}`, mediumLabel(entry.medium)];
-  if (year && !entry.title.includes(year)) facts.push(year);
+  const showYear = year && !entry.title.includes(year);
 
   const detail = panel.querySelector('.panel-detail');
   detail.dataset.medium = entry.medium;
-  detail.classList.toggle('is-next', isNext);
   detail.querySelector('.detail-label').textContent = label;
   const link = detail.querySelector('.detail-title a');
   link.textContent = entry.title;
   link.href = `series/${encodeURIComponent(panel.dataset.series)}/#${encodeURIComponent(entry.id)}`;
-  detail.querySelector('.detail-facts').innerHTML = facts.map(f => `<span>${esc(f)}</span>`).join('');
+  detail.querySelector('.detail-facts').innerHTML = `
+    <span class="fact-number">No. ${entry.recommendedOrder}</span>
+    <span class="fact-medium">${esc(mediumLabel(entry.medium))}</span>
+    ${showYear ? `<span class="fact-year">${esc(year)}</span>` : ''}`;
   detail.querySelector('.detail-reason').textContent = entry.recommendedReason;
   showCover(panel, detail.querySelector('.cover'), entry);
 }

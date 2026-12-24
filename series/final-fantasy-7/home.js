@@ -14,9 +14,7 @@ const REACTORS = [
 ];
 
 export function enhance(panel) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!calm) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const art = panel.querySelector('.panel-art');
     const scene = panel.querySelector('.art-scene');
     const pan = panWithPointer(panel, art, scene);
@@ -25,13 +23,14 @@ export function enhance(panel) {
       pan(now);
       mako(now);
     });
-    panel.addEventListener('panel:select', () => {
-      typeText(panel.querySelector('.detail-title a'), 14);
-      typeText(panel.querySelector('.detail-reason'), 6);
-    });
   }
 
-  for (const link of panel.querySelectorAll('a')) onLeave(link, swirl);
+  panel.addEventListener('panel:select', () => {
+    typeText(panel.querySelector('.detail-title a'), 14);
+    typeText(panel.querySelector('.detail-reason'), 6);
+  });
+
+  onLeave(panel, swirl, SWIRL_MS);
 }
 
 // Runs `draw` every frame, but only while `el` is on screen.
@@ -52,6 +51,10 @@ function whileVisible(el, draw) {
 function panWithPointer(panel, art, scene) {
   let aim = null;
   let at = 0;
+  let spare = 0;
+  new ResizeObserver(() => {
+    spare = (scene.offsetWidth - art.offsetWidth) / 2;
+  }).observe(art);
   panel.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     const box = panel.getBoundingClientRect();
@@ -62,8 +65,7 @@ function panWithPointer(panel, art, scene) {
   return (now) => {
     const goal = aim ?? Math.sin(now / 9000);
     at += (goal - at) * 0.04;
-    const spare = (scene.offsetWidth - art.offsetWidth) / 2;
-    scene.style.setProperty('--pan', `${(at * spare).toFixed(2)}px`);
+    scene.style.transform = `translateX(calc(-50% + ${(at * spare).toFixed(2)}px))`;
   };
 }
 
@@ -114,17 +116,18 @@ function riseMako(scene) {
 function swirl() {
   const layer = document.createElement('div');
   layer.className = 'ff-swirl';
-  const page = document.getElementById('app');
+  const page = document.getElementById('app').cloneNode(true);
+  page.removeAttribute('id');
+  page.inert = true;
+  // A cloned canvas is blank anyway.
+  page.querySelectorAll('canvas').forEach(el => el.remove());
   for (let i = 0; i < 3; i++) {
     const copy = page.cloneNode(true);
-    copy.removeAttribute('id');
-    copy.inert = true;
     copy.style.top = `${-scrollY}px`;
     copy.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`;
     copy.style.opacity = 1 - i * 0.35;
     copy.style.animationDelay = `${i * 45}ms`;
     layer.appendChild(copy);
   }
-  document.body.appendChild(layer);
-  return { layer, finished: new Promise(resolve => setTimeout(resolve, SWIRL_MS)) };
+  return layer;
 }

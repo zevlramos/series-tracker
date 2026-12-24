@@ -4,6 +4,8 @@
 const runs = new WeakMap();
 
 export function typeText(el, msPerChar) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const text = el.textContent;
   const typed = document.createTextNode('');
   const rest = document.createElement('span');

@@ -6,28 +6,27 @@ import { onLeave } from '../../src/modules/leave-transition.js';
 const DOOR_MS = 1500;
 
 export function enhance(panel) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   panel.querySelector('.art-scene').innerHTML = `
     <div class="re-window lower"></div>
     <div class="re-window upper"><div class="re-figure"></div></div>
     <div class="re-lightning"></div>`;
 
-  if (matchMedia('(hover: hover)').matches) addTorch(panel, calm);
+  if (matchMedia('(hover: hover)').matches) addTorch(panel);
 
   panel.addEventListener('panel:select', () => {
     // No two prints land at quite the same angle.
     const tilt = (Math.random() * 5 - 2.5).toFixed(1);
     panel.querySelector('.cover').style.setProperty('--tilt', `${tilt}deg`);
-    if (!calm) typeText(panel.querySelector('.detail-title a'), 11);
+    typeText(panel.querySelector('.detail-title a'), 11);
   });
 
-  for (const link of panel.querySelectorAll('a')) onLeave(link, openDoor);
+  onLeave(panel, openDoor, DOOR_MS);
 }
 
 // The desk goes dark and the pointer carries the light, lagging a little the
 // way a hand-held torch does.
-function addTorch(panel, calm) {
+function addTorch(panel) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const torch = document.createElement('div');
   torch.className = 're-torch';
   panel.appendChild(torch);
@@ -65,6 +64,5 @@ function openDoor() {
     <div class="re-door-frame">
       <div class="re-door-leaf"><div class="re-door-handle"></div></div>
     </div>`;
-  document.body.appendChild(layer);
-  return { layer, finished: new Promise(resolve => setTimeout(resolve, DOOR_MS)) };
+  return layer;
 }

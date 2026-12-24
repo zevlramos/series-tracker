@@ -221,8 +221,7 @@
   }
 }
 
-[data-series='resident-evil'] .upcoming:hover .upcoming-title,
-[data-series='resident-evil'] .upcoming.selected .upcoming-title {
+[data-series='resident-evil'] .upcoming:is(:hover, .selected) .upcoming-title {
   text-decoration: underline;
   text-decoration-color: var(--red);
   text-decoration-thickness: 2px;
@@ -237,9 +236,9 @@
   z-index: 2;
   top: 0;
   left: 0;
-  width: 280rem;
-  height: 280rem;
-  margin: -140rem 0 0 -140rem;
+  width: 200rem;
+  height: 200rem;
+  margin: -100rem 0 0 -100rem;
   background: radial-gradient(
     circle,
     rgba(255, 226, 160, 0.13) 0,
@@ -253,6 +252,7 @@
 }
 
 .re-torch.on {
+  will-change: transform;
   opacity: 1;
 }
 
@@ -260,16 +260,24 @@
 .re-window {
   position: absolute;
   overflow: hidden;
-  background: #171310;
-  opacity: 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
 }
 
-.re-window.upper { left: 48.3%; top: 51.5%; width: 3.4%; height: 9.5%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
-.re-window.lower { left: 43.6%; top: 68%; width: 2.5%; height: 7%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
-
 .re-window.upper {
-  background: none;
-  opacity: 1;
+  left: 48.3%;
+  top: 51.5%;
+  width: 3.4%;
+  height: 9.5%;
+}
+
+/* Dark when shown: this is the window's light failing */
+.re-window.lower {
+  left: 43.6%;
+  top: 68%;
+  width: 2.5%;
+  height: 7%;
+  background: #171310;
+  opacity: 0;
 }
 
 /* Someone crosses the lit window when you look closely at the photo */
@@ -366,7 +374,7 @@
   [data-series='resident-evil'] .panel-name::before { animation: re-stamp 0.22s 0.55s cubic-bezier(0.6, 0, 0.9, 0.5) backwards; }
   /* Typed left to right along the strip */
   [data-series='resident-evil'] .mark.done::before { animation: re-key 0.09s calc(0.75s + var(--i) * 45ms) backwards; }
-  [data-series='resident-evil'] .mark.next::after { animation: re-ring 0.45s 1.6s ease-out backwards; }
+  [data-series='resident-evil'] .mark.next::after { animation: re-ring 0.45s calc(0.85s + var(--i) * 45ms) ease-out backwards; }
   [data-series='resident-evil'] .cover > * { animation: re-drop 0.2s ease-out backwards; }
 
   .re-window.lower { animation: re-flicker 7s infinite; }

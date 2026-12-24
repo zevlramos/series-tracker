@@ -1,10 +1,12 @@
 import { sortEntries, visibleEntries } from './sort-engine.js';
 
+const UPCOMING_COUNT = 3;
+
 // Summarizes a Series for the home page. Everything is read in Recommended
 // order over the visible entries, so counts match the Series' own page
 // (ADR-0014). `next` is the first unfinished Entry, even when later ones are
 // already finished; it is null once the whole Series is done.
-export function summarizeProgress(entries, { upcoming = 3 } = {}) {
+export function summarizeProgress(entries) {
   const ordered = sortEntries(visibleEntries(entries), 'recommended');
   const unfinished = ordered.filter(e => !e.status);
 
@@ -22,6 +24,6 @@ export function summarizeProgress(entries, { upcoming = 3 } = {}) {
     total: ordered.length,
     media: [...byMedium.values()].sort((a, b) => b.total - a.total),
     next: unfinished[0] ?? null,
-    upcoming: unfinished.slice(1, 1 + upcoming),
+    upcoming: unfinished.slice(1, 1 + UPCOMING_COUNT),
   };
 }

@@ -38,7 +38,7 @@ describe('summarizeProgress', () => {
 
   it('limits the upcoming list', () => {
     const entries = [1, 2, 3, 4, 5, 6].map(n => entry(`e${n}`, n));
-    assert.deepEqual(summarizeProgress(entries, { upcoming: 2 }).upcoming.map(e => e.id), ['e2', 'e3']);
+    assert.deepEqual(summarizeProgress(entries).upcoming.map(e => e.id), ['e2', 'e3', 'e4']);
   });
 
   it('groups counts by medium, largest first', () => {
