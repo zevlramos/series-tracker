@@ -150,7 +150,8 @@ export async function initShell(root, seriesPath, { loadView } = {}) {
     row.querySelector('a')?.focus({ preventScroll: true });
     // Paging through entries can end far from the row the reader left.
     const box = row.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) row.scrollIntoView({ block: 'center' });
+    const frame = view.scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    if (box.top < frame.top || box.bottom > frame.bottom) row.scrollIntoView({ block: 'center' });
   }
 
   window.addEventListener('hashchange', update);
