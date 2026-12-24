@@ -1,5 +1,7 @@
 # Shared shell with per-series override hatches
 
+_Refined by [ADR-0019](0019-series-views-over-a-shared-core.md): a Series may draw its own page with `view.js`. Designing each page around its franchise is the expected path ([ADR-0022](0022-every-series-is-designed-around-its-franchise.md))._
+
 Every Series is rendered by one shared static **Shell** (HTML/CSS/JS) from per-series data and theme config, rather than as an independent site per Series. The Shell guarantees the required UX (timeline, status, spoiler-free summaries, jump-index) so a new Series is mostly `data.json` + `theme.json` + assets — which is what lets a skill build a whole Series in one run.
 
 _Refined by [ADR-0006](0006-layout-mode-theme-dimension.md): the "required UX" is delivered through a curated menu of **Layout Modes** selected in `theme.json`, not a single fixed layout — layout structure is itself a theming axis._

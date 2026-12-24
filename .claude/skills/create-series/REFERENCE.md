@@ -58,9 +58,7 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
 |------|---------|
 | `series/<slug>/data.json` | The 16-field Entry array (curate-series REFERENCE.md whitelist) — must pass `parseSeries` |
 | `series/<slug>/index.html` | Shell bootstrap page with correct `<title>` |
-| `series/<slug>/theme.json` | Visual tokens — assembled by `buildTheme`, validated by `validateTheme` |
-| `series/<slug>/theme.css` | Experiential surface — per-Series skin (optional, ADR-0010) |
-| `series/<slug>/theme.js` | Experiential behavior — per-Series enhancement module (optional, ADR-0017; authored via theme-series, not this skill) |
+| `series/<slug>/theme.json` | Placeholder tokens, only if theme-series is deferred; theme-series owns every other look and behavior file |
 | `series.json` | Registry — `[{slug, name}]`, append-only |
 
 ## Stage code snippets
@@ -139,7 +137,9 @@ import { parseSeries } from '../../src/modules/parse-series.js';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 ```
 
-### Stage 7 — Theme build + validate
+### Placeholder theme
+
+Only when the maintainer defers theme-series, which otherwise writes this file.
 
 ```js
 import { buildTheme } from '../../pipeline/build-theme.js';
@@ -147,12 +147,9 @@ import { validateTheme } from '../../pipeline/validate-theme.js';
 import { writeFileSync } from 'node:fs';
 
 const theme = buildTheme({
-  layoutMode: 'paged',
   tokens: {
     palette: { bg: '...', surface: '...', text: '...', accent: '...' },
-    fonts: { heading: '...', body: '...' },
-    heroImage: '...' || null,
-    background: '...' || null
+    fonts: { heading: '...', body: '...' }
   }
 });
 
@@ -161,12 +158,6 @@ if (!result.ok) throw new Error(`Invalid theme: ${result.error}`);
 
 writeFileSync(`series/${slug}/theme.json`, JSON.stringify(theme, null, 2));
 ```
-
-**What each token controls in the Shell:**
-- `palette.bg` / `palette.surface` / `palette.text` / `palette.accent` — the four core colors
-- `fonts.heading` / `fonts.body` — font stacks for headings and body text
-- `heroImage` — if non-null, renders as a banner image above the TOC list
-- `background` — if set, overrides `bg` on the `<body>` (e.g. a gradient)
 
 ## Domain vocabulary
 
@@ -179,7 +170,7 @@ Use terms from `CONTEXT.md`: Series, Entry, Medium, Branch, Status, Shell, Theme
 - **0007** — Remakes are distinct Entries, no schema link
 - **0008** — Draft is structured, durable, review-enriched
 - **0009** — Stable content-derived ids; update matching is semantic
-- **0010** — Two-layer Theme: `theme.json` (Visual tokens) + optional `theme.css` (Experiential layer)
+- **0010** — Theme layers: `theme.json` (Visual tokens) + optional `theme.css` (Experiential surface)
 - **0014** — Versions of one work share a durable `versionGroup` slug; research flags the grouping but never sets `excluded` (the maintainer decides on the version card)
 
 ## Golden fixture

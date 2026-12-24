@@ -10,7 +10,8 @@ description: Create a new Series from a franchise name. Use when the user wants 
 User names a franchise → you discover media, research Entries, then **delegate to
 [curate-series](../curate-series/SKILL.md)** with an empty starting set: it runs the
 6-phase wizard and publishes. A create is the unified pipeline with nothing to merge
-against (ADR-0012); this skill owns discovery, research, and theming around it.
+against (ADR-0012); this skill owns discovery and research, then hands the page to
+[theme-series](../theme-series/SKILL.md).
 
 ## Workflow
 
@@ -62,45 +63,16 @@ on the maintainer's "Publish" projects through the `parseSeries` gate to
 `series/<slug>/data.json` + `series.json` + `index.html`. Do not write `data.json`
 yourself — the wizard's publish is the single fail-closed write.
 
-### 5. Theme (derive Visual tokens)
+### 5. Design the page
 
-**Go-bold option:** before deriving anything, offer the alternative once:
-[theme-series](../theme-series/SKILL.md) replaces Steps 5–6 with a researched,
-multi-prototype pitch flow (facet fan-out → Vibe Brief → concept deck → N variants
-flippable in the live Shell). The single-shot derivation below stays the quick default;
-theme-series can also be run later on the published Series, so declining now closes
-nothing.
+Run **[theme-series](../theme-series/SKILL.md)** on the published Series. It designs the page
+and home panel around the franchise, and is part of creating a Series: the Series is finished
+when its design ships.
 
-After the Series renders in the Shell, derive franchise-appropriate Visual tokens.
-
-1. Web-search the franchise's visual identity — palette, fonts, key art, hero imagery.
-2. Assemble with `buildTheme({ layoutMode: 'paged', tokens: { ... } })`, validate with `validateTheme`, write `series/<slug>/theme.json`. See [REFERENCE.md](REFERENCE.md) for code.
-3. Open `/series/<slug>/` in the Shell to preview.
-4. **Iterate.** Present the proposed tokens and ask:
-
-> "Here's the theme I derived. You can ask me to: adjust colors, change fonts, add/remove the hero image, tweak the background, or approve as-is."
-
-Rebuild → re-validate → write → refresh preview. Continue until approved.
-
-### 6. Theme CSS (experiential layer)
-
-After Visual tokens are approved, author a per-Series `theme.css` — the surface skin that tokens can't express (texture, typography feel, decorative elements). Per ADR-0010, `theme.css` is **surface only**.
-
-1. Web-search the franchise's visual identity for texture, material, and decorative cues beyond palette/fonts.
-2. Write `series/<slug>/theme.css` targeting the Shell's existing DOM classes (see `style.css` and `shell.js` for class names). It loads after `style.css`, so same-specificity selectors win by cascade order — avoid `!important`. Never assume custom DOM elements or JS-injected attributes.
-3. Regenerate `series/<slug>/index.html` with `renderSeriesIndex(name, detectThemeLayers(seriesDir))` so the `<link>` is present.
-4. Open `/series/<slug>/` in the Shell to preview.
-5. **Iterate.** Present the proposed skin and ask:
-
-> "Here's the theme.css I derived. You can ask me to: adjust textures, change decorative elements, tweak typography feel, or approve as-is."
-
-Edit → write → refresh preview. Continue until approved.
-
-**Structural/navigational gate (ADR-0010):** if the maintainer's feedback is structural or navigational — new DOM elements, JS behavior, navigation changes, animations requiring JS — **stop and surface the choice**:
-
-> "That's a structural ask, not surface skin. Two options: (1) build it as a shared Layout Mode in the Shell (more work, reusable by other Series), or (2) build it as a one-off override (faster, bespoke to this Series). Which feels right?"
-
-Do not silently bake structural asks into `theme.css`. The classification must be an explicit, surfaced decision at this checkpoint.
+If the maintainer wants to stop at the data for now, write a **placeholder** `theme.json` so the
+page is readable: four palette colors and two fonts, via the snippet in
+[REFERENCE.md](REFERENCE.md#placeholder-theme). Tell them the page is a placeholder and
+that theme-series is still owed.
 
 ## Override / fail-safe (direct interaction)
 
@@ -117,7 +89,6 @@ Draft, reload to rejoin, publish through the same gate. Canonical protocol + haz
 - **Stable ids** — `deriveEntryId`, never positional (ADR-0009)
 - **Draft is gitignored** — `.drafts/` is scratch, never committed
 - **No schema changes** — output conforms to existing `data.json` / `theme.json`
-- **Layout mode** — always `"paged"` (ADR-0006)
 - **Every Entry needs ≥1 Source URL** — the user must be able to verify claims
 - **Remakes are distinct** — each gets its own Entry, never collapsed with the original (ADR-0007)
 - **Version lineage is a flag, not a decision** — shared provisional `versionGroup` slug; research never sets `excluded` (ADR-0014)
