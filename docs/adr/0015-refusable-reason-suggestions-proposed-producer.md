@@ -30,6 +30,16 @@ The same scratch-suggestion machinery gets deliberately *different* apply-polici
 
 The reframe that drives the reason row: **auto-fill vs. explicit-accept is a choice about the default, not about authority.** The textarea is always editable — override is never barred under any option. What differs is what *doing nothing* ships: auto-fill makes laziness ship unread machine text (the gate becomes a no-op, and a never-read reason is byte-identical in `data.json` to an authored one); explicit/maintainer-initiated keeps the gate a backstop. Because reasons are authored editorial judgements that readers act on, the default must not ship un-vouched text — hence no silent auto-fill for reasons, even though it is fine for summary.
 
+## Amendment (2026-12-24, [#81](https://github.com/zevlramos/series-tracker/issues/81)) — lore date is researched, so it auto-fills
+
+The table had no row for `loreDate`, and research never filled it, so every create opened the Timeline phase on blank dates. It gets the summary policy:
+
+| Field | Nature | Apply-policy | Why |
+|---|---|---|---|
+| **lore date** (`loreDate`) | researched | filled directly at research time; its source is shown in the Timeline phase for a new Entry, and in the update review for a changed one | it is a fact with a citation, like a release date ([ADR-0011](0011-curated-chronological-rank-lore-date-enrichment.md)); the judgement is in the rank, which stays curated |
+
+Auto-fill ships whatever the maintainer doesn't check, so the honesty rules sit in code as well as in the prompt: a date without a source link stays blank, and on an update a blank or less precise finding never proposes replacing an existing date (for every other researched field, a blank finding is ignored too). Disputed dates stay blank with a note on who says what, rather than one being picked silently. A refusable `_proposedLoreDate` was rejected: it would add a click per Entry to vouch for facts, not judgements.
+
 ## #63 — delete the dormant "AI rewrite" summary button
 
 Given this producer pattern, the dormant `_proposedSummary` "AI rewrite" button ([#63](https://github.com/zevlramos/series-tracker/issues/63)) resolves to **delete**, not "build the symmetric producer":

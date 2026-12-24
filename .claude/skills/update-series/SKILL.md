@@ -36,6 +36,8 @@ const existingSeries = parseResult.series;
 ### 1. Re-research
 
 Reuse the create-series research pipeline: discover media, fan out per-medium subagents, consolidate results. The output is a flat list of fresh Entry objects with `id`, `title`, `medium`, `branch`, `releaseDate`, `summary`, `image`, `imageUrl`, and `sources`.
+Include the [lore-date pass](../create-series/SKILL.md#35-research-the-lore-dates), which adds
+`loreDate` and its source.
 
 Mint ids for fresh entries with `deriveEntryId` — these are provisional and may be replaced during alignment.
 
@@ -88,6 +90,9 @@ const diff = diffSeries(existingSeries.entries, alignment);
 
 `diffSeries` compares only non-curation fields. The `CURATION_FIELDS` — **status**, **recommendedOrder**, **recommendedReason**, **chronologicalOrder**, **excluded**, **versionGroup** — are never surfaced as changes; they are the maintainer's curation and are always preserved (ADR-0009, ADR-0014), so a diff can never un-exclude a re-discovered excluded work.
 
+A blank finding never proposes erasing a value the Entry already has, and a less precise
+`loreDate` never proposes replacing a fuller one.
+
 Each `changed` entry has per-field deltas:
 ```js
 {
@@ -114,6 +119,10 @@ must inject it per field here.
 change.fields.summary.accepted = true;
 change.fields.releaseDate.accepted = false;  // user wants to keep the old date
 ```
+
+Show a `loreDate` change with the `source` and `note` from its fresh entry's `_loreDateResearch`.
+Also mention any note on a date that stayed blank: that is where sources disagree. The wizard
+shows sources and notes only for new Entries, so this review is where the rest are seen.
 
 **New entries** (`diff.new`) — placement and reasons are the maintainer's job in the
 wizard's Order phase; you don't need to pre-assign `recommendedOrder` here. New entries

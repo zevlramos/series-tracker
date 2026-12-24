@@ -135,7 +135,7 @@ busy). They drive six phases, autosaving as they go:
 2. **Branch** — mainline / spinoff.
 3. **Consumed** — set `status`.
 4. **Order** — author the **recommended** order and each Entry's one-line **reason**. The researched lenses (1.5) and reason proposals (1.6) surface as refusable suggestions — per-entry ghost chips with **Move to #N**, **Preview as baseline** → **Keep this order** (one-level undo), ghost-text reasons with **Use this suggested reason**, and a blanks-only bulk **Fill empty reasons**. Nothing writes to order or reasons until the maintainer accepts, drags, or keeps a preview; **dismiss** falls back to the release floor.
-5. **Timeline** — set `loreDate` (any precision) and the **chronological rank**; drift advisories flag large gaps, dismissable.
+5. **Timeline** — check the researched `loreDate`s, each shown with its source or the reason it is blank, change any (any precision), and set the **chronological rank**; drift advisories flag large gaps, dismissable.
 6. **Summaries** — edit the per-Entry summary; **Factual** restores the original research text.
 
 Full wizard mechanics — lens shaping, version-card keyboard model, drift advisories —
@@ -166,7 +166,8 @@ a maintainer-chosen detour that does the work against the **Draft** and rejoins 
 at the same `parseSeries` gate. It is *more* control, never *less* validation (ADR-0016).
 
 **When to offer it:** recognize the friction and *offer* the override — the maintainer
-always chooses to drop. Never silently bypass the wizard.
+always chooses to drop. Never silently bypass the wizard. Every phase of the wizard also shows
+the pause-and-reload steps, so the maintainer may ask without being offered.
 
 **The protocol (forced by the autosave model).** The wizard autosaves the full working set
 *down* to `.drafts/<slug>.json` on every edit, and the **browser's in-memory copy is the

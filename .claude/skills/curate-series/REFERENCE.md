@@ -207,6 +207,14 @@ the maintainer actually decides inclusion. The pure logic lives in `src/modules/
   other members get no standalone card. Phases 2–3 (Branch/Consumed) and 4–6 operate over the
   working visible set (`included()` = not `_drop` and not `excluded`).
 
+## Researched lore dates (`_loreDateResearch` scratch, #81 / ADR-0015)
+
+Research fills `loreDate` before the wizard opens (create-series Step 3.5). Each new Entry
+carries `_loreDateResearch = { loreDate, source, note }`. The Timeline phase shows the source link
+and note under the date for as long as the Entry's `loreDate` is still the researched one, so a
+date the maintainer sets is never shown with a source that doesn't back it. An invalid edit
+reverts to the previous date; only an emptied year or **unknown** clears it.
+
 ## Drift advisories (Timeline phase)
 
 - **Secondary (rank-vs-lore)** — a chronological rank that contradicts its own lore date.

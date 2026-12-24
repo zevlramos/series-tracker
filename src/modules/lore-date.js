@@ -39,6 +39,17 @@ export function parseLoreDate(s) {
   return null;
 }
 
+// Joins separately typed parts into a lore date, or null when they don't make one. A day
+// without a month is ignored, since the format can't hold it.
+export function joinLoreDate(year, month, day) {
+  let s = year;
+  if (month) {
+    s += `-${month.padStart(2, '0')}`;
+    if (day) s += `-${day.padStart(2, '0')}`;
+  }
+  return parseLoreDate(s) === null ? null : s;
+}
+
 // Orders by year, then month, then day; a coarser (absent) field sorts before a
 // present one, so "1998" < "1998-09" < "1999". null and unparseable values sort last.
 export function compareLoreDate(a, b) {

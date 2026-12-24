@@ -20,6 +20,8 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
       "recommendedOrder": "integer",
       "recommendedReason": "string",
       "chronologicalOrder": "integer|null",
+      "loreDate": "string|null — in-universe date, YYYY, YYYY-MM or YYYY-MM-DD; years always four digits (0007)",
+      "_loreDateResearch": "{ loreDate, source, note } — where the date came from or why it is blank; review scratch, stripped at publish",
       "summary": "string",
       "image": "string|null — local asset path",
       "imageUrl": "string|null — remote cover URL",
@@ -42,6 +44,7 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
 |--------|-----------|---------|
 | `check-precondition.js` | `checkPrecondition(registry, slug) → {ok}∣{ok:false, error}` | Refuse create if slug exists |
 | `derive-entry-id.js` | `deriveEntryId(title, {disambiguator?}) → slug` | Stable content-derived id |
+| `apply-lore-dates.js` | `applyLoreDates(entries, findings) → entries` | Fill `loreDate` from research; a date without a valid format and a source link stays blank |
 | `validate-draft.js` | `validateDraft(draft) → {ok, draft}∣{ok:false, error}` | Validate full Draft shape |
 | `draft-to-series-data.js` | `draftToSeriesData(draft) → dataJsonObject` | Strip review fields → data.json |
 | `append-to-registry.js` | `appendToRegistry(registry, {slug, name}) → registry` | Idempotent series.json append |
@@ -122,6 +125,34 @@ Important:
 - GROUP the versions of one work: every alternative version of the same underlying work carries the SAME versionGroup slug; a standalone work carries null. This only FLAGS the lineage for review — never drop or exclude any version; return every one as its own entry.
 - Be thorough: find everything, including lesser-known entries
 - If you cannot complete research (e.g. too many results, unclear scope), return what you have and note the limitation
+
+Return ONLY the JSON array, no other text.
+```
+
+### Lore-date prompt
+
+For Step 3.5. Fill in the franchise and list every Entry's `id`, `title`, `medium` and `summary`:
+
+```
+Find when the events of each of these [FRANCHISE NAME] entries are set, in-universe.
+
+[ENTRIES]
+
+Return a JSON array with one object per entry:
+- id: copied exactly from the list
+- loreDate: "YYYY", "YYYY-MM" or "YYYY-MM-DD", or null
+- source: the URL of the page that gives this date, or null when loreDate is null
+- note: one sentence, or null. Say why a date is blank when sources disagree (give each date and who says it), or how you read a date that needed interpreting.
+
+Rules:
+- loreDate is when the story takes place, never when the entry was released.
+- Open the source and check that it gives the date. Do not work from memory.
+- A source that places an entry against another dated entry ("two years after the first game") counts. Work out the date, cite that page, and show the sum in the note, naming the page that dates the other entry.
+- Be only as precise as the source. "Autumn 1998" is "1998", with the season in the note.
+- An entry that spans a period gets the date its main story begins.
+- Use the franchise's own main calendar for every entry, and write years with four digits: year 7 is "0007". If an entry is dated only in another calendar or era that can't be placed on the main one, return null and say so in the note.
+- If reliable sources disagree, return null and describe the disagreement. Do not pick one.
+- If no source gives a date, return null. A blank is a correct answer; a guess is not.
 
 Return ONLY the JSON array, no other text.
 ```
