@@ -62,6 +62,8 @@ export function buildJumpMenu({ entries }, href) {
 
 export function updateJumpMenu(nav, { entries, index, entry }) {
   const list = nav.querySelector('.jump-menu-list');
+  // Back and Forward change the Entry under an open menu.
+  list.hidePopover();
 
   nav.querySelector('.jump-menu-count').textContent =
     entry ? `${index + 1} / ${entries.length}` : '';

@@ -917,7 +917,7 @@ html.frame-pinned #app {
     display: flex;
     align-items: center;
     padding: 2.2rem 1.1rem 0.6rem;
-    font-size: clamp(1.45rem, 6.6vw, 2.4rem);
+    font-size: clamp(1.45rem, 6vw, 2.4rem);
     --meteor: 5rem;
   }
 

@@ -1,6 +1,6 @@
 /* Final Fantasy 7 on the home page: the 1997 menu windows from theme.css, with
    a field-screen backdrop on top. Everything is scoped to this Series' panel. */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gupter:wght@500;700&family=Jersey+15&display=swap');
 
 [data-series='final-fantasy-7'] {
   --window: linear-gradient(180deg, #2c3ea0 0%, #16226e 42%, #060b33 100%);

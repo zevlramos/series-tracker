@@ -89,15 +89,15 @@ body {
 .series-header {
   position: static;
   background: none;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: 0.2rem 1.2rem;
 }
 
 .series-home {
-  grid-column: 1 / -1;
-  justify-self: start;
+  margin-right: 100%;
+  white-space: nowrap;
   font-size: 0.875rem;
   color: var(--quiet);
   text-underline-offset: 0.25em;
@@ -107,7 +107,10 @@ body {
   color: var(--text);
 }
 
+/* A fallback font is much wider than Saira: the monitor then drops to its own
+   line, and the name wraps if it has to. */
 .series-header h1 {
+  flex: 1 1 auto;
   margin: 0;
   color: var(--text);
   font-size: clamp(2.5rem, 4.3vw, 3.9rem);
@@ -115,7 +118,6 @@ body {
   font-stretch: 50%;
   line-height: 0.95;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .vitals {
@@ -824,9 +826,7 @@ a.objective:hover { background: color-mix(in srgb, var(--goal) 8%, transparent);
     border-bottom: 1px solid var(--line);
   }
 
-  /* The name may wrap: a fallback font is much wider than Saira. */
-  .series-header { grid-template-columns: minmax(0, 1fr) auto; }
-  .series-header h1 { font-size: clamp(2.3rem, 11.5vw, 4rem); white-space: normal; }
+  .series-header h1 { font-size: clamp(2.3rem, 11.5vw, 4rem); }
   .vitals { width: clamp(104px, 31vw, 150px); }
   .vitals p { display: grid; line-height: 1.3; }
 
@@ -910,7 +910,8 @@ a.objective:hover { background: color-mix(in srgb, var(--goal) 8%, transparent);
   .doors a { min-height: 56px; }
 }
 
-@media (max-width: 680px) {
+/* No room for the cover beside the text: phones, and beside the map */
+@media (max-width: 680px), (min-width: 900px) and (max-width: 1199px) {
   .entry-page {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 0.8rem;
