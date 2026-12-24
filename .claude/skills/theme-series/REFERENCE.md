@@ -115,7 +115,7 @@ _(appended at the end of the session)_
   names specific Entry ids (areas, chapters), skip ids that are gone, and add a test that
   fails when one disappears, as `tests/resident-evil-map.test.js` does.
 - Covers are missing, slow, or oddly shaped. Design the coverless Entry in the metaphor.
-- Handle every Medium in `CONTEXT.md`, including ones the Series lacks today.
+- Handle every Medium in `GLOSSARY.md`, including ones the Series lacks today.
 - Draw original artwork. Escape data put into HTML with `src/modules/escape.js`.
 
 **Paged only:** target the Shell's existing classes (`style.css`, `src/shell.js`) and win by
@@ -209,5 +209,5 @@ Work through these on the shipped page in a browser, and put anything unchecked 
 
 ## Domain vocabulary
 
-Vocabulary per `CONTEXT.md`. Write "franchise" only for the franchise's own identity; the tracker
+Vocabulary per `GLOSSARY.md`. Write "franchise" only for the franchise's own identity; the tracker
 is a **Series**. Avoid: Skin, Style.

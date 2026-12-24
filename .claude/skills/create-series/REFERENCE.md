@@ -161,7 +161,7 @@ writeFileSync(`series/${slug}/theme.json`, JSON.stringify(theme, null, 2));
 
 ## Domain vocabulary
 
-Use terms from `CONTEXT.md`: Series, Entry, Medium, Branch, Status, Shell, Theme, Layout Mode, Draft, Source, Version group, Excluded. Do not use: Franchise, Title (for Entry name), Item, Work.
+Use terms from `GLOSSARY.md`: Series, Entry, Medium, Branch, Status, Shell, Theme, Layout Mode, Draft, Source, Version group, Excluded. Do not use: Franchise, Title (for Entry name), Item, Work.
 
 ## ADR cross-references
 
