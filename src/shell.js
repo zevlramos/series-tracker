@@ -239,10 +239,11 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned }) {
       btn.setAttribute('aria-pressed', String(active));
     });
     bookmarkContainer.innerHTML = '';
-    bookmarkContainer.appendChild(buildBookmarkBar(pager, go));
+    bookmarkContainer.appendChild(buildBookmarkBar(pager, href));
   }
 
   const go = entryId => ctx.go({ entryId, order });
+  const href = entryId => ctx.href({ entryId, order });
 
   function flipDir(prev, cur) {
     if (!prev || (prev.mode === cur.mode && prev.index === cur.index)) return null;
@@ -393,23 +394,24 @@ function buildSortBar(sorts, onSort) {
   return bar;
 }
 
-function buildBookmarkBar(pager, go) {
+// `href(entryId)` links to an entry in the current order; no id means contents.
+function buildBookmarkBar(pager, href) {
   const nav = document.createElement('nav');
   nav.className = 'bookmark-bar';
   nav.setAttribute('aria-label', 'Entries');
 
-  const tocTab = document.createElement('button');
+  const tocTab = document.createElement('a');
+  tocTab.href = href(null);
   tocTab.className = 'bookmark-tab bookmark-toc';
   tocTab.textContent = 'Contents';
-  tocTab.addEventListener('click', () => go(null));
   nav.appendChild(tocTab);
 
   for (const entry of pager.entries) {
-    const tab = document.createElement('button');
+    const tab = document.createElement('a');
+    tab.href = href(entry.id);
     tab.className = 'bookmark-tab';
     tab.dataset.entryId = entry.id;
     tab.textContent = entry.title;
-    tab.addEventListener('click', () => go(entry.id));
     nav.appendChild(tab);
   }
 
@@ -468,6 +470,9 @@ function renderTOC(container, ctx, pager, order) {
     li.dataset.entryId = view.id;
     li.dataset.medium = view.medium;
     li.dataset.branch = view.branch;
+    if (view.imageSrc) li.dataset.cover = view.imageSrc;
+    if (entry.releaseDate) li.dataset.releaseDate = entry.releaseDate;
+    if (entry.loreDate) li.dataset.loreDate = entry.loreDate;
     li.innerHTML = `
       <div class="toc-entry-main">
         <a class="toc-title" href="${esc(ctx.href({ entryId: view.id, order }))}">${esc(view.title)}</a>
