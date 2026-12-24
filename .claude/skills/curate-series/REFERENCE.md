@@ -216,7 +216,7 @@ the maintainer actually decides inclusion. The pure logic lives in `src/modules/
   date is much later (large gaps only). Surfaced as a banner: **Fix in Order phase** or
   **Dismiss**. This is a **first cut** for the maintainer to drive.
 - Both are amber, dismissable, and **never gate publish** — the recommended order may
-  intentionally diverge from in-universe order (CONTEXT.md).
+  intentionally diverge from in-universe order (GLOSSARY.md).
 
 ## ADR cross-references
 
