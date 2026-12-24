@@ -46,7 +46,6 @@ describe('renderSeriesIndex', () => {
   it('hands view.js to the shell only when hasViewJs is true', () => {
     assert.ok(!renderSeriesIndex('Test').includes('view.js'));
     const html = renderSeriesIndex('Test', { hasViewJs: true });
-    assert.ok(html.includes("import { createView } from './view.js';"));
-    assert.ok(html.includes("initShell(document.getElementById('app'), '.', { createView });"));
+    assert.ok(html.includes("initShell(document.getElementById('app'), '.', { loadView: () => import('./view.js') });"));
   });
 });

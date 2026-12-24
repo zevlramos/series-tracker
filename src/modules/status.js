@@ -15,3 +15,7 @@ export function verbFor(medium, status) {
   if (!verbs) return status ? 'Done' : 'Not done';
   return status ? verbs.done : verbs.notDone;
 }
+
+export function countDone(entries) {
+  return entries.filter(e => e.status).length;
+}

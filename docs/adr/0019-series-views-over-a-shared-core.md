@@ -26,7 +26,7 @@ A view must:
 3. Mark up rows as `.toc-entry[data-entry-id]` containing a link, and the entry heading as `.entry-title` with `tabindex="-1"`. The core moves focus to them.
 4. Show the title, status and **Recommended reason** of every Entry, and work by keyboard, at phone width, and with reduced motion.
 
-If `createView` throws, the Shell logs it and falls back to the Paged layout.
+If `view.js` fails to load, to mount, or to draw its first page, the Shell logs it, drops the Series' `theme.css`, and falls back to the Paged layout.
 
 ## The URL
 
