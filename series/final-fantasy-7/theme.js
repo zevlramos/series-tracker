@@ -104,7 +104,12 @@ function restoreCursor() {
 // Browsers also send a motionless move when the list scrolls under a resting
 // mouse, which must not steal the cursor from the arrow keys.
 app.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) setCursor(e.target.closest('.toc-entry'));
+  if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return;
+  const row = e.target.closest('.toc-entry');
+  if (!row || row.classList.contains('cursor')) return;
+  setCursor(row);
+  // Focus on a row follows the hand, so Enter opens the row it points at.
+  if (document.activeElement.closest('.toc-entry')) row.querySelector('a')?.focus({ preventScroll: true });
 });
 app.addEventListener('focusin', (e) => setCursor(e.target.closest('.toc-entry'), { silent: true }));
 
@@ -123,6 +128,10 @@ document.addEventListener('keydown', (e) => {
   const all = rows();
   if (!all.length) return;
   const at = all.findIndex((row) => row.classList.contains('cursor'));
+  if (e.key === 'Enter' && e.target === document.body) {
+    all[at]?.querySelector('a')?.click();
+    return;
+  }
   const to = {
     ArrowDown: (at + 1) % all.length,
     ArrowUp: (at - 1 + all.length) % all.length,
