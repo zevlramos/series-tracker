@@ -45,7 +45,7 @@ The Draft is pipeline-internal JSON persisted at `.drafts/<slug>.json`. Review-o
 | `validate-draft.js` | `validateDraft(draft) → {ok, draft}∣{ok:false, error}` | Validate full Draft shape |
 | `draft-to-series-data.js` | `draftToSeriesData(draft) → dataJsonObject` | Strip review fields → data.json |
 | `append-to-registry.js` | `appendToRegistry(registry, {slug, name}) → registry` | Idempotent series.json append |
-| `render-series-index.js` | `renderSeriesIndex(name, {hasThemeCss?, hasThemeJs?, hasViewJs?}) → htmlString` | Template substitution for index.html; the flags include the `theme.css` `<link>` / `theme.js` module script (ADR-0017). Sniff them via `detectThemeLayers`, don't hand-roll |
+| `render-series-index.js` | `renderSeriesIndex(name, {hasThemeCss?, hasThemeJs?, hasViewJs?}) → htmlString` | Template substitution for index.html; the flags include the `theme.css` `<link>`, the `theme.js` module script (ADR-0017), and the `view.js` import that replaces the Paged layout (ADR-0019). Sniff them via `detectThemeLayers`, don't hand-roll |
 | `detect-theme-layers.js` | `detectThemeLayers(seriesDir) → {hasThemeCss, hasThemeJs, hasViewJs}` | The one home for sniffing a Series' optional theme layers; pass its result to `renderSeriesIndex` |
 | `flag-low-trust-source.js` | `hasOnlyLowTrustSources(sources) → boolean` | True if all sources match low-trust domains |
 | `render-draft-markdown.js` | `renderDraftMarkdown(draft) → string` | Draft → review Markdown, flagged Entries first |

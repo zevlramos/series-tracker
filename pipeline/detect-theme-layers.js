@@ -7,7 +7,6 @@ import { resolve } from 'node:path';
 export const OPTIONAL_LAYERS = ['theme.css', 'theme.js', 'view.js'];
 
 export function detectThemeLayers(seriesDir) {
-  const [hasThemeCss, hasThemeJs, hasViewJs] =
-    OPTIONAL_LAYERS.map(file => existsSync(resolve(seriesDir, file)));
-  return { hasThemeCss, hasThemeJs, hasViewJs };
+  const has = file => existsSync(resolve(seriesDir, file));
+  return { hasThemeCss: has('theme.css'), hasThemeJs: has('theme.js'), hasViewJs: has('view.js') };
 }

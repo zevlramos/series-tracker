@@ -85,7 +85,7 @@ _(appended at the end of the session)_
 ### [key] — [Name]
 **Metaphor:** [the one thing fans remember using]
 **The list becomes:** […]
-**An entry becomes:** […]
+**An Entry becomes:** […]
 **Moving between them:** [the transition, and how paging differs from opening]
 **The data in it:** [what status, medium, branch, order and progress turn into]
 **Signature detail:** [the one touch a fan would tell a friend about]
@@ -100,7 +100,8 @@ _(appended at the end of the session)_
 **Motion**
 - Opening something may be a moment, up to about 1.5 seconds. Any key or tap skips it.
 - Paging with Previous and Next happens constantly, so keep it under about 0.4 seconds.
-- With reduced motion, show the end state at once (`src/modules/reduced-motion.js`).
+- With reduced motion, show the end state at once (`src/modules/reduced-motion.js`
+  in a `view.js`; a `theme.js` imports nothing from `src/` and calls `matchMedia` itself).
 - Pause canvas and timer loops while they are off screen or the tab is hidden.
 
 **Interaction**
@@ -165,7 +166,8 @@ edit link. The finished page has them all.
 
 ```js
 // series/<slug>/theme.js — behavior on top of the Paged layout (ADR-0017).
-// Deleting this file leaves a complete page.
+// Deleting this file leaves a complete page. It never removes or replaces Shell
+// DOM, intercepts navigation, reads or writes Series data, or imports from src/.
 document.addEventListener('shell:render', (e) => {
   try {
     decorate(e.detail); // { mode: 'toc' | 'page', entryId, index, total }
@@ -199,6 +201,11 @@ Work through these on the shipped page in a browser, and put anything unchecked 
 **Survives failure**
 - [ ] With `theme.js` or `view.js` renamed away, the page is still complete and navigable
 - [ ] With `home.js` renamed away, the home panel still works
+
+**The home panel**
+- [ ] 1440, 390 and 320 px wide, by mouse, touch and keyboard: every mark can be shown and its title opened
+- [ ] The leave animation can be skipped, and Back returns to a clean home page
+- [ ] Reduced motion on: nothing animates, and links open at once
 
 ## Domain vocabulary
 

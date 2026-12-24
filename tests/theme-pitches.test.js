@@ -37,6 +37,12 @@ describe('theme pitches', () => {
     assert.doesNotMatch(read('zelda-pitch-a/index.html'), /view\.js/);
   });
 
+  it('names a pitch by its key until it has a pitch.json', () => {
+    rmSync(join(root, 'zelda-pitch-a/pitch.json'));
+    syncPitches(root, 'zelda');
+    assert.match(read('zelda-pitch-b/index.html'), />a: a</);
+  });
+
   it('ships the winner in place of the old layers and deletes every pitch', () => {
     syncPitches(root, 'zelda');
     shipPitch(root, 'zelda', 'b');
