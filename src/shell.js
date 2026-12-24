@@ -122,10 +122,12 @@ export async function initShell(root, seriesPath, { loadView } = {}) {
     document.title = next.entry ? `${next.entry.title} — ${pageTitle}` : pageTitle;
     view.render(next, prev);
 
-    // A new order starts at the top; returning from an entry goes back to the
-    // row it was opened from.
-    const orderChanged = prev?.mode === 'toc' && next.mode === 'toc';
-    scroller().scrollTop = next.mode === 'toc' && !orderChanged ? recallScroll(next.order) : 0;
+    // Back, Forward, refresh and leaving an entry return to where the list was.
+    // A fresh visit or a newly chosen order starts at the top. The browser
+    // keeps history.state per history item, so a marked one was here before.
+    const returning = history.state?.visited || prev?.mode === 'page';
+    scroller().scrollTop = next.mode === 'toc' && returning ? recallScroll(next.order) : 0;
+    history.replaceState({ visited: true }, '');
 
     if (prev) moveFocus(next, prev);
 

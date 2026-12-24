@@ -134,7 +134,10 @@ function connectEntries(panel, { ordered, next }) {
     const entry = entryAt(e.target);
     if (entry && e.target.matches(':focus-visible')) show(entry);
   });
-  panel.addEventListener('focusout', rest);
+  panel.addEventListener('focusout', (e) => {
+    // Tab from a mark leads to its Entry's link, which has to stay put.
+    if (!e.relatedTarget?.closest('.panel-detail')) rest();
+  });
   panel.addEventListener('click', (e) => {
     const entry = entryAt(e.target);
     if (!entry) return;
