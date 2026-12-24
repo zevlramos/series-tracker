@@ -1,6 +1,7 @@
 const VALID_LAYOUT_MODES = ['paged'];
 const VALID_PAGE_TURNS = ['3d'];
 const VALID_FRAMES = ['pinned'];
+const VALID_JUMP_INDEXES = ['menu'];
 const PALETTE_KEYS = ['bg', 'surface', 'text', 'accent'];
 const FONT_KEYS = ['heading', 'body'];
 
@@ -63,6 +64,10 @@ export function validateTheme(theme) {
 
   if ('frame' in theme && theme.frame !== null && !VALID_FRAMES.includes(theme.frame)) {
     return { ok: false, error: `Invalid frame "${theme.frame}" — must be one of: ${VALID_FRAMES.join(', ')}` };
+  }
+
+  if ('jumpIndex' in theme && theme.jumpIndex !== null && !VALID_JUMP_INDEXES.includes(theme.jumpIndex)) {
+    return { ok: false, error: `Invalid jumpIndex "${theme.jumpIndex}" — must be one of: ${VALID_JUMP_INDEXES.join(', ')}` };
   }
 
   return { ok: true, theme };

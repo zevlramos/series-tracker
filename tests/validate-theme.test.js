@@ -136,4 +136,17 @@ describe('validateTheme', () => {
     assert.equal(result.ok, false);
     assert.match(result.error, /frame/);
   });
+
+  it('accepts jumpIndex "menu", null, or none', () => {
+    const { jumpIndex, ...none } = goldenTheme;
+    for (const theme of [{ ...goldenTheme, jumpIndex: 'menu' }, { ...goldenTheme, jumpIndex: null }, none]) {
+      assert.equal(validateTheme(theme).ok, true);
+    }
+  });
+
+  it('rejects unsupported jumpIndex', () => {
+    const result = validateTheme({ ...goldenTheme, jumpIndex: 'dropdown' });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /jumpIndex/);
+  });
 });

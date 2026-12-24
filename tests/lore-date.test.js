@@ -149,6 +149,8 @@ describe('formatLoreDate', () => {
     const cases = [
       ['1998', '1998'],
       ['2024', '2024'],
+      ['0007', '0007'],   // in-universe calendars keep their leading zeros
+      ['0000', '0000'],
       ['1998-01', 'January 1998'],
       ['1998-09', 'September 1998'],
       ['1998-12', 'December 1998'],

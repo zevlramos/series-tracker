@@ -4,6 +4,7 @@ import { availableSorts, sortEntries, visibleEntries } from './modules/sort-engi
 import { presentEntry } from './modules/present-entry.js';
 import { themeToCssVars } from './modules/theme-mapper.js';
 import { validateTheme } from '../pipeline/validate-theme.js';
+import { buildJumpMenu, updateJumpMenu } from './modules/jump-menu.js';
 import { esc } from './modules/escape.js';
 import { parseRoute, buildRoute, resolveRoute } from './modules/route.js';
 
@@ -41,6 +42,7 @@ export async function initShell(root, seriesPath, { createView } = {}) {
 
   let pageTurn3d = false;
   let framePinned = false;
+  let jumpMenu = false;
   if (themeResult && themeResult.ok) {
     try {
       const theme = JSON.parse(themeResult.text);
@@ -52,6 +54,7 @@ export async function initShell(root, seriesPath, { createView } = {}) {
       applyTheme(theme);
       pageTurn3d = theme.pageTurn === '3d';
       framePinned = theme.frame === 'pinned';
+      jumpMenu = theme.jumpIndex === 'menu';
     } catch (e) {
       console.warn('Invalid theme.json, using defaults:', e.message);
     }
@@ -90,7 +93,7 @@ export async function initShell(root, seriesPath, { createView } = {}) {
   }
   if (!view) {
     root.innerHTML = '';
-    view = createPagedView(root, ctx, { pageTurn3d, framePinned });
+    view = createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu });
   }
 
   let state = null;
@@ -179,8 +182,9 @@ export async function initShell(root, seriesPath, { createView } = {}) {
   update();
 }
 
-// The Paged layout: a contents list, one entry per page, and a bookmark strip.
-function createPagedView(root, ctx, { pageTurn3d, framePinned }) {
+// The Paged layout: a contents list, one entry per page, and a jump index (a
+// bookmark strip, or a menu with jumpIndex: "menu").
+function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   const { series, sorts } = ctx;
   if (pageTurn3d) root.classList.add('page-turn-3d');
   // On <html>, not #app: the pinned frame's overscroll rule only works on the
@@ -225,7 +229,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned }) {
   const bookmarkBar = () => bookmarkContainer.firstElementChild;
   const syncBookmarks = () => {
     const bar = bookmarkBar();
-    if (bar) updateBookmarkBar(bar, pager);
+    if (bar) (jumpMenu ? updateJumpMenu : updateBookmarkBar)(bar, pager);
   };
 
   function setOrder(state) {
@@ -239,7 +243,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned }) {
       btn.setAttribute('aria-pressed', String(active));
     });
     bookmarkContainer.innerHTML = '';
-    bookmarkContainer.appendChild(buildBookmarkBar(pager, href));
+    bookmarkContainer.appendChild((jumpMenu ? buildJumpMenu : buildBookmarkBar)(pager, href));
   }
 
   const go = entryId => ctx.go({ entryId, order });
