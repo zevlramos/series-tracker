@@ -1,5 +1,7 @@
 # Two-layer Theme: structure is a Layout Mode, surface is a theme.css override
 
+_Refined by [ADR-0019](0019-series-views-over-a-shared-core.md): structure that belongs to one franchise goes in its `view.js`, so a structural ask no longer has to become a shared Layout Mode or stop at a checkpoint._
+
 A Series' look is two layers:
 
 - **`theme.json`** — machine-derivable **Visual tokens** (palette, fonts, hero image, background) plus the **Layout Mode** selector. The safe, closed layer `create-series` can always derive.

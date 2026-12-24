@@ -142,6 +142,16 @@ Then follow **[curate-series](../curate-series/SKILL.md)** from its Step 1. It r
 Open `/series/<slug>/` in the Shell and confirm the updated entries render correctly, and
 that the Chronological lens reflects any rank edits.
 
+A Series' page can be built around its Entries: Resident Evil's map areas start at named ones.
+So also:
+
+1. Run `npm test`. A failure in a Series' own test usually means an Entry it names is gone;
+   fix the page's file, not the test.
+2. Search `series/<slug>/*.js` for hard-coded Entry ids. Check that each new Entry lands in an
+   area that suits it, and add an area if none does.
+3. At desktop and phone width, look at the list once per order and at the home panel, then
+   open each new Entry once.
+
 ## Override / fail-safe (direct interaction)
 
 When a maintainer ask can't be expressed in the wizard — a global ordering rule (the #41

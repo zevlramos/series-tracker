@@ -1,5 +1,7 @@
 # Layout Mode is a first-class, enumerated theme dimension
 
+_Refined by [ADR-0019](0019-series-views-over-a-shared-core.md): a structure that belongs to one franchise goes in that Series' `view.js`. Layout Modes are for structure two Series would share._
+
 Prototyping Resident Evil showed that **layout structure** — not just colors and fonts — is a primary driver of how a Series feels: the favored "paged book + table-of-contents + flip navigation" layout is fundamentally different from a vertical scroll. So the Shell owns a small, curated, **enumerated** set of **Layout Modes**, and a Series selects one in its `theme.json`.
 
 This **refines ADR-0001**: the Shell still guarantees the required UX and stays config-first, but it does so through a *menu* of layouts rather than a single fixed one. Structure and skin are separate — a Layout Mode is neutral and reusable (Silent Hill could pick the same one); visual tokens (palette, fonts, art) skin it; arbitrary CSS still only goes through the override hatch. The **jump-index style is bundled with the Layout Mode**, not independently configurable.

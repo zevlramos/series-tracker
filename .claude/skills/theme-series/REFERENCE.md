@@ -2,13 +2,14 @@
 
 ## Facet subagent prompt template
 
-Adapt the Series name and facet. One subagent per facet, all five in parallel
+Adapt the Series name and facet. One subagent per facet, all in parallel
 (`subagent_type: "general-purpose"`, named e.g. `"vibe-materials"`).
 
 ```
-Research the visual identity of the [SERIES NAME] franchise, focusing ONLY on this facet:
+Research what makes the [SERIES NAME] franchise look, move and feel like itself, focusing ONLY on this facet:
 
 [FACET — one of:]
+- interaction, motion & sound: what players do over and over (open a map, sort an inventory, pick a menu row), how screens open, close and change, cursor and selection behavior, timing and easing, signature sounds, the small responses fans remember
 - palette & light: signature colors, contrast levels, how scenes/UI are lit, era shifts in color grading
 - typography & graphic language: logo treatments, box art type, in-game menus/HUD/inventory screens, rating plates, marketing type
 - materials & texture: the physical surfaces the franchise is "made of" (paper, steel, VHS grain, stone, plastic...), wear and finish
@@ -20,16 +21,16 @@ Return ONLY a JSON object:
   "facet": "[FACET KEY]",
   "findings": [
     {
-      "observation": "one concrete, specific visual fact — name the game/film/artifact it comes from",
+      "observation": "one concrete, specific fact — name the game/film/artifact it comes from",
       "source": "URL where this is verifiable (screenshot gallery, official art, wiki page)",
-      "themeHint": "how this could land in a web theme: a CSS technique, token value, or null"
+      "themeHint": "how this could land on a web page: an interaction, a transition with its timing, a CSS technique, a token value, or null"
     }
   ],
   "candidateTokens": {
     "palette": { "bg": "#…", "surface": "#…", "text": "#…", "accent": "#…" } | null,
     "fonts": { "heading": "css font stack", "body": "css font stack" } | null
   },
-  "summary": "3-4 sentences: what this facet says about what makes [SERIES NAME] look like itself"
+  "summary": "3-4 sentences: what this facet says about what makes [SERIES NAME] look and feel like itself"
 }
 
 Rules:
@@ -47,6 +48,9 @@ Rules:
 
 > Produced by /theme-series on [date]. Sources inline. Verdict at the bottom.
 
+## Interaction, motion & sound
+[what fans remember doing, and how it moved and sounded, each with its source link]
+
 ## Palette & light
 [synthesis + the strongest findings, each with its source link]
 
@@ -62,7 +66,7 @@ Rules:
 ## Mood & tone across eras
 …
 
-## What makes it look like itself
+## What makes it itself
 [4-6 sentences — the identity thesis the concept deck draws from]
 
 ## Incomplete facets
@@ -70,167 +74,133 @@ Rules:
 
 ## Verdict
 _(appended at the end of the session)_
-- Theses pitched: [key — name — dominant metaphor, one line each]
+- Theses pitched: [key — name — metaphor, one line each]
 - Chosen: [key — name] because […; on a re-theme, how it diverges from the incumbent]  /  All refused because […]
-- Structural ideas deferred to Layout-Mode/Shell-knob follow-ups: […]
+- Mechanisms worth sharing through the Shell: […]
 ```
 
 ## Thesis template (concept deck, Checkpoint 2)
 
 ```markdown
-### [key] — [Name, e.g. "S.T.A.R.S. Dossier"]
-**Dominant material/metaphor:** [exactly one — e.g. "aged paper case file"]
-**Draws from brief:** [facet findings it builds on]
-**In the Shell it feels like:** [2-3 sentences — TOC, entry pages, flips]
-**Needs theme.js:** no  /  yes — [behavior and why CSS can't do it]
+### [key] — [Name]
+**Metaphor:** [the one thing fans remember using]
+**The list becomes:** […]
+**An entry becomes:** […]
+**Moving between them:** [the transition, and how paging differs from opening]
+**The data in it:** [what status, medium, branch, order and progress turn into]
+**Signature detail:** [the one touch a fan would tell a friend about]
+**On a phone:** [how it works at 390 px, by touch]
+**Structure:** Paged with [options]  /  `view.js`, because […]
+**Home panel:** [how the same idea shows on the home page]
+**Draws from brief:** […]
 ```
 
-## File layout during the pitch (worktree only)
+## Craft rules
 
-```
-series/<slug>/
-  theme.a.json  theme.a.css  [theme.a.js]     ← triple per thesis
-  theme.b.json  theme.b.css
-  theme.c.json  theme.c.css  [theme.c.js]
-  theme-switcher.prototype.js                  ← throwaway
-  index.html                                   ← temporarily prototype-marked
-  theme-brief.md                               ← the one pitch artifact that ships
-```
+**Motion**
+- Opening something may be a moment, up to about 1.5 seconds. Any key or tap skips it.
+- Paging with Previous and Next happens constantly, so keep it under about 0.4 seconds.
+- With reduced motion, show the end state at once (`src/modules/reduced-motion.js`).
+- Pause canvas and timer loops while they are off screen or the tab is hidden.
 
-Prototype `index.html`: take the generated file and add one line before `</body>`:
+**Interaction**
+- Hover effects need an equivalent for keyboard focus and for touch.
+- A color or shape that carries meaning keeps that one meaning on every surface of the page.
+- Sound stays off until the reader turns it on. Wrap `localStorage` in `try`: it can be blocked.
 
-```html
-  <!-- PROTOTYPE — theme pitch in progress; regenerated when the winner ships (theme-series) -->
-  <script type="module" src="theme-switcher.prototype.js"></script>
-```
+**Content**
+- Every title and Recommended reason shows in full, on a phone too.
+- Entries get added, removed and reordered. Lay out from the data, for any count. When a page
+  names specific Entry ids (areas, chapters), skip ids that are gone, and add a test that
+  fails when one disappears, as `tests/resident-evil-map.test.js` does.
+- Covers are missing, slow, or oddly shaped. Design the coverless Entry in the metaphor.
+- Handle every Medium in `CONTEXT.md`, including ones the Series lacks today.
+- Draw original artwork. Escape data put into HTML with `src/modules/escape.js`.
 
-## Switcher — `theme-switcher.prototype.js`
+**Paged only:** target the Shell's existing classes (`style.css`, `src/shell.js`) and win by
+cascade order, not `!important`. `frame: "pinned"` pins the chrome and scrolls inside it, with
+`--frame-inset` for the margin (ADR-0018). `jumpIndex: "menu"` suits a long list (ADR-0020).
+`pageTurn: "3d"` turns pages like a book.
 
-Throwaway, never committed. Edit `VARIANTS` to match the deck.
+## view.js skeleton (ADR-0019 contract)
 
 ```js
-// PROTOTYPE — theme-series pitch switcher. Delete when the winner ships.
-import { themeToCssVars } from '../../src/modules/theme-mapper.js';
+// series/<slug>/view.js — draws the page as [metaphor] (ADR-0019).
+import { esc } from '../../src/modules/escape.js';
 
-const VARIANTS = [
-  { key: 'a', name: 'S.T.A.R.S. Dossier' },
-  { key: 'b', name: 'Umbrella Clinical' },
-  { key: 'c', name: 'VHS Survival' },
-];
+export function createView(root, ctx) {
+  root.innerHTML = '<main></main>';
+  const main = root.querySelector('main');
 
-const params = new URLSearchParams(location.search);
-const idx = Math.max(0, VARIANTS.findIndex(v => v.key === params.get('variant')));
-const current = VARIANTS[idx];
-
-// Surface layer: this variant's css, loaded after style.css and any base theme.css.
-const link = document.createElement('link');
-link.rel = 'stylesheet';
-link.href = `theme.${current.key}.css`;
-document.head.appendChild(link);
-
-// Token layer: initShell writes the base theme.json vars exactly once at
-// startup and never again, so variant tokens only need to win once, after them.
-const variantTheme = await fetch(`theme.${current.key}.json`)
-  .then(r => (r.ok ? r.json() : null)).catch(() => null);
-const variantVars = variantTheme ? Object.entries(themeToCssVars(variantTheme)) : [];
-function applyTokens() {
-  for (const [prop, value] of variantVars) {
-    document.documentElement.style.setProperty(prop, value);
+  function renderList({ entries, order }) {
+    main.innerHTML = `<h1>${esc(ctx.series.name)}</h1><ol>${entries.map((entry) => {
+      const v = ctx.present(entry);
+      return `<li class="toc-entry" data-entry-id="${esc(v.id)}">
+        <a href="${esc(ctx.href({ entryId: v.id, order }))}">${esc(v.title)}</a>
+        <p>${esc(v.recommendedReason)}</p> <span>${esc(v.statusLabel)}</span></li>`;
+    }).join('')}</ol>`;
   }
+
+  function renderEntry({ entry, order }) {
+    const v = ctx.present(entry);
+    main.innerHTML = `<a href="${esc(ctx.href({ order }))}">Back to the list</a>
+      <h2 class="entry-title" tabindex="-1">${esc(v.title)}</h2>
+      <p>${esc(v.statusLabel)}</p> <p>${esc(v.recommendedReason)}</p> <p>${esc(v.summary)}</p>`;
+  }
+
+  return {
+    // Draw from `state` alone, synchronously. `prev` only picks the transition.
+    render(state, prev) {
+      if (state.mode === 'page') renderEntry(state);
+      else renderList(state);
+    }
+  };
 }
-// Covers both orders: first render already happened during our fetch, or is
-// still coming (the once-listener fires after initShell's base vars land).
-document.addEventListener('shell:render', applyTokens, { once: true });
-applyTokens();
-
-// Behavior layer: the variant's theme.js, if the thesis has one.
-import(`./theme.${current.key}.js`).catch(() => {});
-
-// Floating switcher bar — obviously not part of the design being judged.
-const bar = document.createElement('div');
-bar.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);' +
-  'z-index:9999;display:flex;gap:12px;align-items:center;padding:8px 16px;' +
-  'background:#111;color:#fff;border-radius:999px;font:14px system-ui;' +
-  'box-shadow:0 4px 16px rgba(0,0,0,.4)';
-bar.innerHTML = `<button id="pv-prev">←</button>` +
-  `<span>${current.key.toUpperCase()} — ${current.name}</span>` +
-  `<button id="pv-next">→</button>`;
-document.body.appendChild(bar);
-
-function go(delta) {
-  const next = VARIANTS[(idx + delta + VARIANTS.length) % VARIANTS.length];
-  params.set('variant', next.key);
-  location.search = params.toString(); // full reload: honest render incl. that variant's theme.js
-}
-bar.querySelector('#pv-prev').addEventListener('click', () => go(-1));
-bar.querySelector('#pv-next').addEventListener('click', () => go(1));
-addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') go(-1);
-  if (e.key === 'ArrowRight') go(1);
-});
 ```
 
-Notes:
-
-- Variant switches do a **full reload** on purpose — no teardown bugs, and `?variant=` stays shareable/reload-stable.
-- `pageTurn` is applied by `initShell` from the base `theme.json` before the switcher can
-  override it. If a variant differs on `pageTurn`, temporarily copy that variant's json
-  over `theme.json` to feel it, and restore after.
+The skeleton leaves out order switching (`ctx.sorts`), Previous and Next, covers, dates and the
+edit link. The finished page has them all.
 
 ## theme.js skeleton (ADR-0017 contract)
 
 ```js
-// series/<slug>/theme.js — Experiential behavior (ADR-0017).
-// Contract: enhance only. The page must work identically with this file deleted.
-// shell:render is the ONLY hook — no polling, no Shell-internal imports, no
-// navigation interception, no data reads/writes. CSS-first: if theme.css can
-// express it, it does not belong here.
+// series/<slug>/theme.js — behavior on top of the Paged layout (ADR-0017).
+// Deleting this file leaves a complete page.
 document.addEventListener('shell:render', (e) => {
   try {
-    decorate(e.detail); // { mode: 'toc' | 'page' }
+    decorate(e.detail); // { mode: 'toc' | 'page', entryId, index, total }
   } catch (err) {
     console.warn('theme.js degraded to CSS-only:', err);
   }
 });
 
-function decorate({ mode }) {
-  // Idempotent — runs after EVERY render (the Shell wipes the viewport on each
-  // flip). Guard against double-adding; never remove or replace Shell DOM.
-}
+// Runs after every render, and the Shell redraws its content each time, so
+// adding twice must be harmless.
+function decorate({ mode }) {}
 ```
 
-## Parity verify checklist (required when theme.js ships)
+## Ship checks
 
-Serve the repo root, then load `/series/<slug>/` **with `theme.js` temporarily renamed away**
-(or blocked in devtools) and confirm, against the themed version:
+Work through these on the shipped page in a browser, and put anything unchecked in the pull request.
 
-- [ ] TOC renders with all entries; clicking an entry opens its page
-- [ ] Prev / Next / Contents buttons and bookmark tabs all navigate
-- [ ] Sort toggles switch orderings
-- [ ] Status labels and progress count unchanged
-- [ ] No console errors from the Shell
-- [ ] Restore `theme.js`; page enhances without breaking any of the above
+**The bar**
+- [ ] With the name and colors hidden, a fan would still know the franchise from how it behaves
+- [ ] Set beside every other Series, it moves and is structured differently
+- [ ] The signature detail works, and is still pleasant the tenth time
 
-## Ship snippet
+**Works for everyone**
+- [ ] 1440, 1000, 390 and 320 px wide: nothing cut off, no sideways scrolling
+- [ ] Mouse, touch, and keyboard alone, with focus always visible
+- [ ] Reduced motion on: everything reachable, nothing animates
+- [ ] Every order, an Entry with no cover, an undated Entry, the longest title, the first and last Entry
+- [ ] Opening, Back, refresh on an Entry, Left/Right, and Escape back to the same row
+- [ ] No console errors
 
-```bash
-cd series/<slug>
-mv theme.<winner>.json theme.json
-mv theme.<winner>.css  theme.css
-mv theme.<winner>.js   theme.js        # only if the winner has one
-rm -f theme.[a-e].json theme.[a-e].css theme.[a-e].js theme-switcher.prototype.js
-```
-
-```js
-import { renderSeriesIndex } from '../../pipeline/render-series-index.js';
-import { detectThemeLayers } from '../../pipeline/detect-theme-layers.js';
-import { writeFileSync } from 'node:fs';
-
-writeFileSync(`series/${slug}/index.html`,
-  renderSeriesIndex(name, detectThemeLayers(`series/${slug}`)));
-```
+**Survives failure**
+- [ ] With `theme.js` or `view.js` renamed away, the page is still complete and navigable
+- [ ] With `home.js` renamed away, the home panel still works
 
 ## Domain vocabulary
 
-Vocabulary per `CONTEXT.md`. Do not use: Franchise (say "the Series' franchise
-identity" only when discussing research), Skin (say Experiential layer), Style.
+Vocabulary per `CONTEXT.md`. Write "franchise" only for the franchise's own identity; the tracker
+is a **Series**. Avoid: Skin, Style.
