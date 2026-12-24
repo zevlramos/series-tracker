@@ -11,7 +11,7 @@
   <div id="app"></div>
   <script type="module">
     import { initShell } from '../../src/shell.js';
-    initShell(document.getElementById('app'), '.');
+    initShell(document.getElementById('app'), '.', { loadView: () => import('./view.js') });
   </script>
 </body>
 </html>
