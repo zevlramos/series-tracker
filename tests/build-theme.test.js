@@ -22,9 +22,9 @@ describe('buildTheme', () => {
       tokens: goldenTheme.tokens
     });
     const vars = themeToCssVars(theme);
-    assert.equal(vars['--bg'], '#0a0a0a');
-    assert.equal(vars['--accent'], '#c41e3a');
-    assert.equal(vars['--font-heading'], "'Trebuchet MS', 'Lucida Sans', sans-serif");
+    assert.equal(vars['--bg'], goldenTheme.tokens.palette.bg);
+    assert.equal(vars['--accent'], goldenTheme.tokens.palette.accent);
+    assert.equal(vars['--font-heading'], goldenTheme.tokens.fonts.heading);
   });
 
   it('defaults layoutMode to "paged" when omitted', () => {
