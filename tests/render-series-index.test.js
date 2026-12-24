@@ -48,4 +48,8 @@ describe('renderSeriesIndex', () => {
     const html = renderSeriesIndex('Test', { hasViewJs: true });
     assert.ok(html.includes("initShell(document.getElementById('app'), '.', { loadView: () => import('./view.js') });"));
   });
+
+  it('sends no referrer, so Fandom serves the real covers', () => {
+    assert.match(renderSeriesIndex('Halo'), /<meta name="referrer" content="no-referrer">/);
+  });
 });

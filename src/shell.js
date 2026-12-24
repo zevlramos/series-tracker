@@ -215,7 +215,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
 
   const header = document.createElement('header');
   header.className = 'series-header';
-  header.innerHTML = `<h1>${esc(series.name)}</h1>`;
+  header.innerHTML = `<a class="series-home" href="../../">All series</a><h1>${esc(series.name)}</h1>`;
 
   const progressEl = document.createElement('div');
   progressEl.className = 'series-progress';

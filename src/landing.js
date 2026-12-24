@@ -295,8 +295,6 @@ function showCover(panel, container, entry) {
     const img = new Image();
     img.className = 'cover-img';
     img.alt = '';
-    // Some cover hosts refuse images requested from other sites.
-    img.referrerPolicy = 'no-referrer';
     // `blank` is gone if another Entry was picked while this one loaded.
     img.onload = () => blank.isConnected && blank.replaceWith(img);
     // A local `image` path is relative to the Series directory.

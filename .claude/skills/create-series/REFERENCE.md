@@ -108,7 +108,7 @@ For each entry found, return a JSON array of objects with these fields:
 - branch: "mainline" or "spinoff" — mainline if it's part of the core narrative, spinoff otherwise
 - releaseDate: "YYYY-MM-DD" or null if unknown
 - summary: 2-3 sentence plot/content summary
-- imageUrl: a URL to official cover art or a reliable image, or null if not confidently found. Never download images.
+- imageUrl: a URL to official cover art or a reliable image, or null if not confidently found. Never download images. A Fandom link (static.wikia.nocookie.net) needs its /revision/latest/scale-to-width-down/600 form; the full-size one can return a grey placeholder.
 - sources: array of 1+ URLs you used to verify this entry exists and get its details. Prefer authoritative sources (Wikipedia, official sites, established databases like IGDB/TMDB/GoodReads). Every entry MUST have at least one source URL.
 - confidence: "high" or "low" — use "low" if: only one weak source exists, the entry's existence is ambiguous, sources disagree on key facts, or the entry is obscure with limited coverage
 - confidenceReason: string explaining why confidence is low, or null if high

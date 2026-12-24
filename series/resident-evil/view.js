@@ -44,7 +44,7 @@ export function createView(root, ctx) {
   root.innerHTML = `
     <div class="side">
       <header class="series-header">
-        <a class="home" href="../../">All series</a>
+        <a class="series-home" href="../../">All series</a>
         <h1>${esc(series.name)}</h1>
         <div class="vitals" data-condition="${condition.key}">
           <canvas class="monitor" aria-hidden="true"></canvas>

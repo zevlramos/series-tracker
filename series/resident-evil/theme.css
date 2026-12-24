@@ -95,7 +95,7 @@ body {
   gap: 0.2rem 1.2rem;
 }
 
-.home {
+.series-home {
   grid-column: 1 / -1;
   justify-self: start;
   font-size: 0.875rem;
@@ -103,7 +103,7 @@ body {
   text-underline-offset: 0.25em;
 }
 
-.home:hover {
+.series-home:hover {
   color: var(--text);
 }
 
