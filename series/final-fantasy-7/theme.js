@@ -96,7 +96,6 @@ function setCursor(row, { silent = false } = {}) {
 }
 
 function restoreCursor() {
-  app.querySelector('.toc-list')?.classList.add('has-cursor');
   const all = rows();
   setCursor(all.find((row) => row.dataset.entryId === rememberedId) ?? all[0], { silent: true });
 }
@@ -148,10 +147,35 @@ function buildPreview() {
   return el;
 }
 
+// Covers load only when the window is on screen and the hand has settled, so
+// a sweep down the list doesn't fetch every one.
+const wide = matchMedia('(min-width: 861px)');
+let coverTimer = 0;
+wide.addEventListener('change', () => {
+  const row = app.querySelector('.toc-entry.cursor');
+  if (row) showPreview(row);
+});
+
 function showPreview(row) {
-  const { cover, medium, releaseDate, loreDate } = row.dataset;
+  clearTimeout(coverTimer);
+  if (!wide.matches) return;
+  coverTimer = setTimeout(showCover, 80, row);
+  const { medium, releaseDate, loreDate } = row.dataset;
   preview.dataset.medium = medium ?? '';
 
+  const facts = [['Released', releaseDate], ['Set in', loreDate, 'ff7-lore-date']];
+  preview.querySelector('dl').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value, className = '']) => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.textContent = value;
+    dd.className = className;
+    return [dt, dd];
+  }));
+}
+
+function showCover(row) {
+  const { cover } = row.dataset;
   const orb = document.createElement('div');
   orb.className = 'ff7-orb';
   const art = preview.querySelector('.ff7-preview-art');
@@ -164,24 +188,13 @@ function showPreview(row) {
   } else {
     art.replaceChildren(orb);
   }
-
-  const released = releaseDate && new Date(`${releaseDate}T00:00`)
-    .toLocaleDateString('en-US', { dateStyle: 'medium' });
-  const facts = [['Released', released], ['Set in', loreDate && `[ ν ] – εγλ ${loreDate}`]];
-  preview.querySelector('dl').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value]) => {
-    const dt = document.createElement('dt');
-    const dd = document.createElement('dd');
-    dt.textContent = label;
-    dd.textContent = value;
-    return [dt, dd];
-  }));
 }
 
 // ---- Dialogue box --------------------------------------------------------
 
 function typeReason() {
   const reason = app.querySelector('.entry-reason');
-  if (!reason || reducedMotion.matches || reason.querySelector('.ff7-char')) return;
+  if (!reason || reducedMotion.matches) return;
   const text = reason.textContent;
 
   // Whole words stay unbreakable so splitting letters can't change the wrap,
@@ -236,7 +249,9 @@ function buildConfig() {
     el.textContent = label;
     el.addEventListener('click', () => {
       onClick();
-      changed();
+      applyWindowColour();
+      saveConfig();
+      sync();
       play('confirm');
     });
     return el;
@@ -254,8 +269,10 @@ function buildConfig() {
     const input = label.querySelector('input');
     input.addEventListener('input', () => {
       config.window[corner][i] = Number(input.value);
-      changed();
+      applyWindowColour();
+      sync();
     });
+    input.addEventListener('change', saveConfig);
     return [label, input, label.querySelector('output')];
   });
 
@@ -264,9 +281,7 @@ function buildConfig() {
   dialog.querySelector('[data-group="channels"]').append(...channels.map(([el]) => el));
   dialog.querySelector('[data-group="sound"]').append(...sounds.map(([el]) => el));
 
-  function changed() {
-    applyWindowColour();
-    saveConfig();
+  function sync() {
     const current = JSON.stringify(config.window);
     for (const [el, colours] of presets) el.setAttribute('aria-pressed', JSON.stringify(colours) === current);
     for (const [el, key] of corners) el.setAttribute('aria-pressed', key === corner);
@@ -276,7 +291,7 @@ function buildConfig() {
       output.textContent = config.window[corner][i];
     });
   }
-  changed();
+  sync();
 
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -286,7 +301,7 @@ function buildConfig() {
 
 function addConfig() {
   const bar = app.querySelector('.sort-bar');
-  if (!bar || bar.querySelector('.ff7-config-open')) return;
+  if (!bar) return;
   const dialog = buildConfig();
   const open = document.createElement('button');
   open.type = 'button';
@@ -312,10 +327,10 @@ function onRender({ detail } = {}) {
       if (lastMode) play(detail.mode === 'toc' && lastMode === 'page' ? 'cancel' : 'confirm');
     }
     lastMode = app.dataset.view;
-    if (!preview.isConnected) app.append(preview);
-    addConfig();
-    const { done, total } = app.querySelector('.series-progress').dataset;
-    app.querySelector('.series-progress').classList.toggle('limit-break', total > 0 && done === total);
+    if (!preview.isConnected) {
+      app.append(preview);
+      addConfig();
+    }
     restoreCursor();
     typeReason();
   } catch (err) {

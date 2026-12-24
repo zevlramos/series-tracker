@@ -56,14 +56,15 @@ export function compareLoreDate(a, b) {
   );
 }
 
-// Years keep their four digits: Final Fantasy VII is set in 0007, not 7.
 // "1998", "September 1998", or "September 28, 1998"; null for absent or invalid.
 export function formatLoreDate(s) {
   const parsed = parseLoreDate(s);
   if (parsed === null) return null;
 
-  const { year, month, day, precision } = parsed;
-  if (precision === 'year') return String(year).padStart(4, '0');
+  const { month, day, precision } = parsed;
+  // In-universe calendars write early years in full: 0007, not 7.
+  const year = String(parsed.year).padStart(4, '0');
+  if (precision === 'year') return year;
 
   const monthName = MONTH_NAMES[month - 1];
   if (precision === 'month') return `${monthName} ${year}`;

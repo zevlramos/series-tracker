@@ -4,8 +4,6 @@
 // toggle's expanded state from the browser. A theme with room to spare can
 // show .jump-menu-list permanently and hide the toggle.
 
-let menuCount = 0;
-
 // `href(entryId)` links to an entry in the current order.
 export function buildJumpMenu(pager, href) {
   const nav = document.createElement('nav');
@@ -14,13 +12,12 @@ export function buildJumpMenu(pager, href) {
 
   const list = document.createElement('ol');
   list.className = 'jump-menu-list';
-  list.id = `jump-menu-list-${++menuCount}`;
   list.popover = 'auto';
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'jump-menu-toggle';
-  toggle.setAttribute('popovertarget', list.id);
+  toggle.popoverTargetElement = list;
   toggle.innerHTML = '<span class="jump-menu-count"></span><span class="jump-menu-current"></span>';
 
   for (const entry of pager.entries) {
@@ -36,7 +33,7 @@ export function buildJumpMenu(pager, href) {
   }
 
   list.addEventListener('click', (e) => {
-    if (e.target.closest('.jump-menu-link') && list.matches(':popover-open')) list.hidePopover();
+    if (e.target.closest('.jump-menu-link')) list.hidePopover();
   });
   list.addEventListener('toggle', (e) => {
     if (e.newState !== 'open') return;
@@ -45,10 +42,6 @@ export function buildJumpMenu(pager, href) {
   });
 
   nav.addEventListener('keydown', (e) => {
-    // While the menu is open these keys are its own, not the Shell's.
-    if (list.matches(':popover-open') && ['Escape', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-      e.stopPropagation();
-    }
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     const links = [...list.querySelectorAll('.jump-menu-link')];
     const at = links.indexOf(document.activeElement);

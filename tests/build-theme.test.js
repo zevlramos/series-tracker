@@ -63,3 +63,10 @@ describe('buildTheme', () => {
     assert.equal(theme.tokens.background, 'linear-gradient(#000, #111)');
   });
 });
+
+describe('buildTheme jumpIndex', () => {
+  it('carries the option through, and leaves it out when unset', () => {
+    assert.equal(buildTheme({ jumpIndex: 'menu' }).jumpIndex, 'menu');
+    assert.equal('jumpIndex' in buildTheme({}), false);
+  });
+});

@@ -170,7 +170,9 @@ export async function initShell(root, seriesPath, { createView } = {}) {
   // widget that wants these keys for itself calls preventDefault.
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (state.mode !== 'page' || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if (state.mode !== 'page' || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    // An open dialog or popover has the keys, wherever focus is.
+    if (document.querySelector('dialog[open], :popover-open')) return;
     const { entries, index, order } = state;
     if (e.key === 'Escape') ctx.go({ order });
     else if (e.key === 'ArrowLeft' && index > 0) ctx.go({ entryId: entries[index - 1].id, order });
@@ -190,6 +192,10 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   // On <html>, not #app: the pinned frame's overscroll rule only works on the
   // root element (overscroll-behavior does not propagate up from descendants).
   if (framePinned) document.documentElement.classList.add('frame-pinned');
+
+  const jumpIndex = jumpMenu
+    ? { build: buildJumpMenu, update: updateJumpMenu, scroller: nav => nav.querySelector('.jump-menu-list') }
+    : { build: buildBookmarkBar, update: updateBookmarkBar, scroller: bar => bar };
 
   let pager = null;
   let order = null;
@@ -218,6 +224,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   }
 
   const bookmarkContainer = document.createElement('div');
+  bookmarkContainer.className = 'jump-index';
   root.appendChild(bookmarkContainer);
 
   const viewport = document.createElement('div');
@@ -229,7 +236,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
   const bookmarkBar = () => bookmarkContainer.firstElementChild;
   const syncBookmarks = () => {
     const bar = bookmarkBar();
-    if (bar) (jumpMenu ? updateJumpMenu : updateBookmarkBar)(bar, pager);
+    if (bar) jumpIndex.update(bar, pager);
   };
 
   function setOrder(state) {
@@ -243,7 +250,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
       btn.setAttribute('aria-pressed', String(active));
     });
     bookmarkContainer.innerHTML = '';
-    bookmarkContainer.appendChild((jumpMenu ? buildJumpMenu : buildBookmarkBar)(pager, href));
+    bookmarkContainer.appendChild(jumpIndex.build(pager, href));
   }
 
   const go = entryId => ctx.go({ entryId, order });
@@ -321,7 +328,7 @@ function createPagedView(root, ctx, { pageTurn3d, framePinned, jumpMenu }) {
     if (e.defaultPrevented || e.ctrlKey) return;
     const doc = document.scrollingElement;
     if (doc && doc.scrollHeight > doc.clientHeight + 1) return;
-    const bar = bookmarkBar();
+    const bar = jumpIndex.scroller(bookmarkBar());
     const over = (el) => !!el && el.contains(e.target);
     if (over(viewport) || (over(bar) && scrollsY(bar))) return;
     const target = [bar, viewport].find(scrollsY);
@@ -377,6 +384,7 @@ function updateProgress(el, series) {
   el.textContent = `${done} / ${total} completed`;
   el.dataset.done = done;
   el.dataset.total = total;
+  el.toggleAttribute('data-complete', total > 0 && done === total);
   el.style.setProperty('--progress', total ? done / total : 0);
 }
 
@@ -475,8 +483,8 @@ function renderTOC(container, ctx, pager, order) {
     li.dataset.medium = view.medium;
     li.dataset.branch = view.branch;
     if (view.imageSrc) li.dataset.cover = view.imageSrc;
-    if (entry.releaseDate) li.dataset.releaseDate = entry.releaseDate;
-    if (entry.loreDate) li.dataset.loreDate = entry.loreDate;
+    if (view.releaseDateLabel) li.dataset.releaseDate = view.releaseDateLabel;
+    if (view.loreDateLabel) li.dataset.loreDate = view.loreDateLabel;
     li.innerHTML = `
       <div class="toc-entry-main">
         <a class="toc-title" href="${esc(ctx.href({ entryId: view.id, order }))}">${esc(view.title)}</a>
