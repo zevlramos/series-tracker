@@ -11,7 +11,9 @@ import { validateTheme } from '../pipeline/validate-theme.js';
 const SKIN_TIMEOUT_MS = 1500;
 // Sweeping across the marks should not request every cover on the way.
 const COVER_DELAY_MS = 120;
+// How long the previous cover stands in for a slow one.
 const COVER_WAIT_MS = 400;
+// Marks the pointer only passes over are not shown.
 const POINTER_SETTLE_MS = 60;
 
 export async function initLanding(root) {
