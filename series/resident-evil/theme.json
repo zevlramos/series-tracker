@@ -1,17 +1,15 @@
 {
   "layoutMode": "paged",
-  "pageTurn": "3d",
-  "frame": "pinned",
   "tokens": {
     "palette": {
-      "bg": "#0a0a0a",
-      "surface": "#1a1a1a",
-      "text": "#d4d4d4",
-      "accent": "#c41e3a"
+      "bg": "#0e1214",
+      "surface": "#171d20",
+      "text": "#d8dad2",
+      "accent": "#e0a63a"
     },
     "fonts": {
-      "heading": "'Trebuchet MS', 'Lucida Sans', sans-serif",
-      "body": "Georgia, 'Times New Roman', serif"
+      "heading": "'Saira', 'Arial Narrow', sans-serif",
+      "body": "'Saira', 'Arial Narrow', sans-serif"
     },
     "heroImage": null,
     "background": null

@@ -10,12 +10,7 @@ const goldenTheme = JSON.parse(readFileSync(fixturePath, 'utf8'));
 
 describe('buildTheme', () => {
   it('assembles RE golden tokens into a valid theme', () => {
-    const theme = buildTheme({
-      layoutMode: 'paged',
-      pageTurn: goldenTheme.pageTurn,
-      frame: goldenTheme.frame,
-      tokens: goldenTheme.tokens
-    });
+    const theme = buildTheme(goldenTheme);
     const result = validateTheme(theme);
     assert.equal(result.ok, true);
     assert.deepEqual(theme, goldenTheme);
