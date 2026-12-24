@@ -68,7 +68,7 @@ export function updateJumpMenu(nav, { entries, index, entry }) {
   nav.querySelector('.jump-menu-current').textContent = entry ? entry.title : 'Contents';
 
   for (const link of list.querySelectorAll('.jump-menu-link')) {
-    if (entry && link.dataset.entryId === entry.id) link.setAttribute('aria-current', 'page');
+    if (link.dataset.entryId === entry?.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   revealCurrent(list);

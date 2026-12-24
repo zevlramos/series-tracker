@@ -101,7 +101,7 @@ _(appended at the end of the session)_
 - Opening something may be a moment, up to about 1.5 seconds. Any key or tap skips it.
 - Paging with Previous and Next happens constantly, so keep it under about 0.4 seconds.
 - With reduced motion, show the end state at once (`src/modules/reduced-motion.js`
-  in a `view.js`; a `theme.js` imports nothing from `src/` and calls `matchMedia` itself).
+  in a `view.js`; a `theme.js` calls `matchMedia` itself).
 - Pause canvas and timer loops while they are off screen or the tab is hidden.
 
 **Interaction**

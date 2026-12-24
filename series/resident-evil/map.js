@@ -37,10 +37,13 @@ export function createMap(host, { onPreview }) {
   let heading = 90;
   let visible = true;
   let drawn = '';
+  let standalone = false;
 
   // Beside the list the map repeats it, so it is hidden from assistive tech and
   // Tab. As a sheet it covers the list, and has to stand on its own.
   function setStandalone(next) {
+    if (next === standalone) return;
+    standalone = next;
     if (next) root.removeAttribute('aria-hidden');
     else root.setAttribute('aria-hidden', 'true');
     for (const { id } of model?.entries ?? []) {
